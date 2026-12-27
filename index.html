@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เช็คเวลาเรียนของ thanyarak — ภาคการศึกษาที่ 2/2569</title>
+    <title>เช็คเวลาเรียนของ thanyarak — ฉบับเต็ม (1/2569 & 2/2569)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -279,7 +280,7 @@
                         <h1 class="site-title">เช็คเวลาเรียนของ thanyarak</h1>
                         <span id="theme-status-pill" class="theme-pill">ธีมคริสต์มาส</span>
                     </div>
-                    <p class="site-subtitle">
+                    <p class="site-subtitle" id="header-subtitle">
                         รหัส 69040597 • คณะเทคโนโลยีการเกษตร • สาขาสัตวศาสตร์ • สจล. • ภาคการศึกษาที่ 2/2569
                     </p>
                 </div>
@@ -336,7 +337,7 @@
                     <div>
                         <h2 style="margin:0;font-size:1rem;font-weight:800;">เช็คเวลาเรียนด่วน</h2>
                         <p style="margin:2px 0 0;font-size:0.74rem;color:#64748b;">
-                            กติกา: 1 ครั้ง / วัน / คาบ / รายวิชา • คำนวณเปอร์เซนต์ตามคอร์สซิลลัส (เริ่มต้น 0%)
+                            กติกา: 1 ครั้ง / วัน / คาบ / รายวิชา • รองรับสถานะ วันหยุด • คำนวณเปอร์เซนต์ตามคอร์สซิลลัส
                         </p>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -428,13 +429,13 @@
                 <div>
                     <h2 style="margin:0;font-size:1.05rem;font-weight:800;">ตารางเรียนรายสัปดาห์ (แนวตั้ง)</h2>
                     <p style="margin:2px 0 0;font-size:0.74rem;color:#64748b;">
-                        แสดงร่วมกันทั้งหน้าเช็คเวลาเรียนและหน้าเกรดเฉลี่ย • แยกป้ายประเภทคาบ บรรยาย / ปฏิบัติ ชัดเจน
+                        แสดงตามภาคการศึกษาที่เลือก • แยกป้ายประเภทคาบ บรรยาย / ปฏิบัติ ชัดเจน
                     </p>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
                     <span class="session-type-tag session-type-lecture">บรรยาย</span>
                     <span class="session-type-tag session-type-lab">ปฏิบัติ</span>
-                    <span class="theme-pill">ภาคการศึกษาที่ 2/2569</span>
+                    <span id="schedule-semester-pill" class="theme-pill">ภาคการศึกษาที่ 2/2569</span>
                 </div>
             </div>
             <div id="schedule-type-summary" class="schedule-summary-bar"></div>
@@ -654,7 +655,7 @@
     <div id="toast-box" class="toast hidden" role="status" aria-live="polite"></div>
 
     <script>
-        const STORAGE_KEY = 'thanyarak_attendance_2_2569_complete_v3';
+        const STORAGE_KEY = 'thanyarak_attendance_full_v4';
         const FX_STORAGE_KEY = 'tanyarak_fx_by_theme_v1';
         const BACKUP_STORAGE_KEY = 'tanyarak_auto_backup_v1';
         const SYNC_CONFIG_KEY = 'tanyarak_sync_config_v1';
@@ -665,16 +666,28 @@
         const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_i8X7VO4mCKbIYyTIty2rSA_9hOOFEdT';
         const STANDARD_SESSIONS = 16;
 
-        const SYLLABUS_COURSES = [
-            { id: 'team-project-1', code: '90641004', name: 'Team-project 1', credits: 2, day: 'ศุกร์', period: 'เช้า', time: '10:00 - 12:00', room: 'คณะเทคโนโลยีการเกษตร', instructor: 'คณะกรรมการโครงงาน', gradingType: 'SU', assessment: 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)', absenceRule: 'เข้าร่วมประชุมและส่งงานตามกำหนด', syllabusSessions: 16, parts: [{ key: 'lab', label: 'ปฏิบัติ (โครงงาน)', day: 'ศุกร์', period: 'เช้า', time: '10:00 - 12:00' }] },
-            { id: 'digital-citizen', code: '90641007', name: 'digital citizen', credits: 3, day: 'พุธ', period: 'บ่าย', time: '13:00 - 16:00', room: 'กลุ่มเรียน 405', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'SU', assessment: 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด U', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พุธ', period: 'บ่าย', time: '13:00 - 16:00' }] },
-            { id: 'basic-chem', code: '04006020', name: 'basic chemistry for agriculture', credits: 3, day: 'อังคาร / พฤหัส', period: 'เช้า', time: 'บรรยาย อ. 10:00-12:00 / ปฏิบัติ พฤ. 09:00-12:00', room: 'C201 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์ภาควิชาเคมี', gradingType: 'GPA', assessment: 'คะแนนเก็บ 55% + สอบ 45%', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด F', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'อังคาร', period: 'เช้า', time: '10:00 - 12:00', room: 'C201' }, { key: 'lab', label: 'ปฏิบัติ', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'ห้องปฏิบัติการเคมี' }] },
-            { id: 'basic-micro', code: '04006034', name: 'basic microbiology for agriculture', credits: 3, day: 'พฤหัส / อังคาร', period: 'บรรยาย พฤ. เช้า / ปฏิบัติ อ. บ่าย', time: 'บรรยาย พฤ. 09:00-12:00 / ปฏิบัติ อ. 13:00-16:00', room: 'C201 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์ภาควิชาจุลชีววิทยา', gradingType: 'GPA', assessment: 'คะแนนเก็บ 55% + สอบ 45%', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด U', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'C201' }, { key: 'lab', label: 'ปฏิบัติ', day: 'อังคาร', period: 'บ่าย', time: '13:00 - 16:00', room: 'ห้องปฏิบัติการจุลชีววิทยา' }] },
-            { id: 'sustainable-livestock', code: '04036005', name: 'sustainable livestock production', credits: 3, day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'A102', instructor: 'คณาจารย์ภาควิชาการผลิตสัตว์และประมง', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00' }] },
-            { id: 'roles-animal-sci', code: '04036000', name: 'roles and professional image in animal science', credits: 2, day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00', room: 'คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์สาขาสัตวศาสตร์', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00' }] },
-            { id: 'emotional-art', code: '90642148', name: 'ศิลปะการพัฒนาอารมณ์', credits: 3, day: 'จันทร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'จันทร์', period: 'บ่าย', time: '13:00 - 16:00' }] },
-            { id: 'chinese-fandom', code: '90644058', name: 'CHINESE FANDOM', credits: 3, day: 'จันทร์', period: 'เช้า', time: '09:00 - 12:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'จันทร์', period: 'เช้า', time: '09:00 - 12:00' }] }
-        ];
+        const COURSES_BY_SEMESTER = {
+            '2/2569': [
+                { id: 'team-project-1', code: '90641004', name: 'Team-project 1', credits: 2, day: 'ศุกร์', period: 'เช้า', time: '10:00 - 12:00', room: 'คณะเทคโนโลยีการเกษตร', instructor: 'คณะกรรมการโครงงาน', gradingType: 'SU', assessment: 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)', absenceRule: 'เข้าร่วมประชุมและส่งงานตามกำหนด', syllabusSessions: 16, parts: [{ key: 'lab', label: 'ปฏิบัติ (โครงงาน)', day: 'ศุกร์', period: 'เช้า', time: '10:00 - 12:00' }] },
+                { id: 'digital-citizen', code: '90641007', name: 'digital citizen', credits: 3, day: 'พุธ', period: 'บ่าย', time: '13:00 - 16:00', room: 'กลุ่มเรียน 405', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'SU', assessment: 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด U', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พุธ', period: 'บ่าย', time: '13:00 - 16:00' }] },
+                { id: 'basic-chem', code: '04006020', name: 'basic chemistry for agriculture', credits: 3, day: 'อังคาร / พฤหัส', period: 'เช้า', time: 'บรรยาย อ. 10:00-12:00 / ปฏิบัติ พฤ. 09:00-12:00', room: 'C201 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์ภาควิชาเคมี', gradingType: 'GPA', assessment: 'คะแนนเก็บ 55% + สอบ 45%', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด F', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'อังคาร', period: 'เช้า', time: '10:00 - 12:00', room: 'C201' }, { key: 'lab', label: 'ปฏิบัติ', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'ห้องปฏิบัติการเคมี' }] },
+                { id: 'basic-micro', code: '04006034', name: 'basic microbiology for agriculture', credits: 3, day: 'พฤหัส / อังคาร', period: 'บรรยาย พฤ. เช้า / ปฏิบัติ อ. บ่าย', time: 'บรรยาย พฤ. 09:00-12:00 / ปฏิบัติ อ. 13:00-16:00', room: 'C201 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์ภาควิชาจุลชีววิทยา', gradingType: 'GPA', assessment: 'คะแนนเก็บ 55% + สอบ 45%', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด U', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'C201' }, { key: 'lab', label: 'ปฏิบัติ', day: 'อังคาร', period: 'บ่าย', time: '13:00 - 16:00', room: 'ห้องปฏิบัติการจุลชีววิทยา' }] },
+                { id: 'sustainable-livestock', code: '04036005', name: 'sustainable livestock production', credits: 3, day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'A102', instructor: 'คณาจารย์ภาควิชาการผลิตสัตว์และประมง', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00' }] },
+                { id: 'roles-animal-sci', code: '04036000', name: 'roles and professional image in animal science', credits: 2, day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00', room: 'คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์สาขาสัตวศาสตร์', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00' }] },
+                { id: 'emotional-art', code: '90642148', name: 'ศิลปะการพัฒนาอารมณ์', credits: 3, day: 'จันทร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'จันทร์', period: 'บ่าย', time: '13:00 - 16:00' }] },
+                { id: 'chinese-fandom', code: '90644058', name: 'CHINESE FANDOM', credits: 3, day: 'จันทร์', period: 'เช้า', time: '09:00 - 12:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'จันทร์', period: 'เช้า', time: '09:00 - 12:00' }] }
+            ],
+            '1/2569': [
+                { id: 'bio-agri', code: '04006010', name: 'Biology for agriculture', credits: 3, day: 'จันทร์', period: 'เช้า / บ่าย', time: 'บรรยาย จ. 09:00-11:00 / ปฏิบัติ จ. 13:00-16:00', room: 'C202 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์ชีววิทยาเกษตร', gradingType: 'GPA', assessment: 'คะแนนเก็บ + สอบ + ปฏิบัติการ', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์คณะ', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'จันทร์', period: 'เช้า', time: '09:00 - 11:00', room: 'C202' }, { key: 'lab', label: 'ปฏิบัติ', day: 'จันทร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'ห้องปฏิบัติการชีววิทยา' }] },
+                { id: 'math-agri', code: '04006015', name: 'mathematic for agriculture', credits: 3, day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00', room: 'A204 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์คณิตศาสตร์ประยุกต์', gradingType: 'GPA', assessment: 'ควิซ + สอบกลางภาค + ปลายภาค', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์คณะ', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00' }] },
+                { id: 'dream-happiness-farms', code: '90641012', name: 'dream and happiness farms', credits: 2, day: 'พฤหัส', period: 'บ่าย', time: 'บรรยาย 13:00-14:30 / ปฏิบัติ 14:30-16:00', room: 'แปลงทดลอง / อาคารเรียนรวม', instructor: 'คณาจารย์คณะเทคโนโลยีการเกษตร', gradingType: 'SU', assessment: 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)', absenceRule: 'เข้าร่วมกิจกรรมและปฏิบัติงานภาคสนาม', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พฤหัส', period: 'บ่าย', time: '13:00 - 14:30' }, { key: 'lab', label: 'ปฏิบัติ', day: 'พฤหัส', period: 'บ่าย', time: '14:30 - 16:00' }] },
+                { id: 'smart-agri-tech', code: '04036018', name: 'technology for smart agricultuer', credits: 3, day: 'ศุกร์', period: 'เช้า / บ่าย', time: 'บรรยาย ศ. 09:00-11:00 / ปฏิบัติ ศ. 13:00-16:00', room: 'Smart Farm Lab', instructor: 'คณาจารย์สาขาสัตวศาสตร์', gradingType: 'GPA', assessment: 'โครงงาน + ปฏิบัติการ + สอบ', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'ศุกร์', period: 'เช้า', time: '09:00 - 11:00' }, { key: 'lab', label: 'ปฏิบัติ', day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00' }] },
+                { id: 'english-comm', code: '90643001', name: 'introduction to english communication skills', credits: 3, day: 'อังคาร', period: 'เช้า', time: '09:00 - 12:00', room: 'อาคารเรียนภาษา', instructor: 'คณาจารย์ภาษาอังกฤษ', gradingType: 'GPA', assessment: 'ฟัง-พูด-อ่าน-เขียน + สอบ', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'อังคาร', period: 'เช้า', time: '09:00 - 12:00' }] },
+                { id: 'psychology-comm', code: '90643004', name: 'psychology in communication', credits: 3, day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'งานกลุ่ม + รายงาน + สอบ', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00' }] },
+                { id: 'cross-cultural-comm', code: '90643008', name: 'cross cultural communication', credits: 3, day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'นำเสนอ + รายงาน + สอบ', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00' }] }
+            ],
+            '3/2569': []
+        };
 
         const GRADE_POINTS = { 'A': 4.0, 'B+': 3.5, 'B': 3.0, 'C+': 2.5, 'C': 2.0, 'D+': 1.5, 'D': 1.0, 'F': 0.0 };
         const STATUS_LABELS = { present: 'เข้าเรียน', late: 'สาย', absent: 'ขาด', leave: 'ลา', holiday: 'วันหยุด' };
@@ -689,23 +702,29 @@
         };
         const THEME_ORDER = ['christmas', 'songkran', 'vintage', 'halloween', 'loykrathong', 'normal'];
 
+        function getCoursesForSemester(sem) {
+            return COURSES_BY_SEMESTER[sem] || COURSES_BY_SEMESTER['2/2569'];
+        }
+
         function getLocalDateString() {
             const now = new Date();
             const offsetMs = now.getTimezoneOffset() * 60000;
             return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
         }
 
-        function createDefaultSemesterData() {
-            const logs = {}, grades = {}, suStatus = {}, syllabusSessions = {};
-            SYLLABUS_COURSES.forEach(c => {
+        function createDefaultSemesterData(sem) {
+            const courses = getCoursesForSemester(sem);
+            const logs = {}, grades = {}, suStatus = {}, syllabusSessions = {}, activePartByCourse = {};
+            courses.forEach(c => {
                 logs[c.id] = [];
                 grades[c.id] = c.gradingType === 'SU' ? 'S' : 'A';
                 suStatus[c.id] = c.gradingType === 'SU' ? 'S' : null;
                 syllabusSessions[c.id] = c.syllabusSessions || STANDARD_SESSIONS;
+                activePartByCourse[c.id] = c.parts[0].key;
             });
             return {
                 logs, grades, suStatus, syllabusSessions, undoStack: [],
-                activePartByCourse: { 'basic-chem': 'lecture', 'basic-micro': 'lecture' },
+                activePartByCourse,
                 prevCredits: 0, prevGpax: 0,
                 honorsCriteria: { withinPlan: true, noLeavePenalty: true, noDiscipline: true, topCohort: false, transferQualified: true, exemptionNote: false }
             };
@@ -715,7 +734,11 @@
             const defaultFx = { christmas: true, songkran: true, vintage: true, halloween: true, loykrathong: true, normal: true };
             const fallback = {
                 semester: '2/2569', page: 'attendance', themeMode: 'christmas', fxEnabled: { ...defaultFx },
-                semesters: { '2/2569': createDefaultSemesterData(), '1/2569': createDefaultSemesterData(), '3/2569': createDefaultSemesterData() }
+                semesters: {
+                    '2/2569': createDefaultSemesterData('2/2569'),
+                    '1/2569': createDefaultSemesterData('1/2569'),
+                    '3/2569': createDefaultSemesterData('3/2569')
+                }
             };
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -729,7 +752,7 @@
                 const parsed = JSON.parse(raw);
                 const semesters = {};
                 ['2/2569', '1/2569', '3/2569'].forEach(sem => {
-                    const def = createDefaultSemesterData();
+                    const def = createDefaultSemesterData(sem);
                     const src = (parsed.semesters && parsed.semesters[sem]) || {};
                     semesters[sem] = {
                         ...def, ...src,
@@ -771,8 +794,8 @@
         }
 
         function getCurrentSemesterData() {
-            if (!state.semesters[state.semester]) state.semesters[state.semester] = createDefaultSemesterData();
-            if (!state.semesters[state.semester].activePartByCourse) state.semesters[state.semester].activePartByCourse = { 'basic-chem': 'lecture', 'basic-micro': 'lecture' };
+            if (!state.semesters[state.semester]) state.semesters[state.semester] = createDefaultSemesterData(state.semester);
+            if (!state.semesters[state.semester].activePartByCourse) state.semesters[state.semester].activePartByCourse = {};
             return state.semesters[state.semester];
         }
 
@@ -784,7 +807,7 @@
         }
 
         function setCourseActivePart(courseId, partKey) {
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === courseId);
             if (!course || !course.parts.some(p => p.key === partKey)) return;
             const semData = getCurrentSemesterData();
             semData.activePartByCourse[courseId] = partKey;
@@ -808,14 +831,14 @@
 
         function getCourseSyllabusSessions(courseId) {
             const semData = getCurrentSemesterData();
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === courseId);
             const fallback = course ? (course.syllabusSessions || STANDARD_SESSIONS) : STANDARD_SESSIONS;
             const parsed = Number(semData.syllabusSessions && semData.syllabusSessions[courseId]);
             return Number.isFinite(parsed) && parsed > 0 ? Math.min(120, Math.round(parsed)) : fallback;
         }
 
         function setCourseSyllabusSessions(courseId, sessionsValue) {
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === courseId);
             if (!course) return;
             const semData = getCurrentSemesterData();
             const parsed = Number(sessionsValue);
@@ -934,8 +957,9 @@
         }
 
         function evaluateHonors(semData, gpax) {
+            const courses = getCoursesForSemester(state.semester);
             const c = semData.honorsCriteria || {};
-            const hasFailGrade = SYLLABUS_COURSES.some(course => course.gradingType === 'SU' ? ((semData.suStatus && semData.suStatus[course.id] === 'U') || semData.grades[course.id] === 'U') : semData.grades[course.id] === 'F');
+            const hasFailGrade = courses.some(course => course.gradingType === 'SU' ? ((semData.suStatus && semData.suStatus[course.id] === 'U') || semData.grades[course.id] === 'U') : semData.grades[course.id] === 'F');
             const baseEligible = !hasFailGrade && Boolean(c.withinPlan) && Boolean(c.noLeavePenalty) && Boolean(c.noDiscipline);
             let level = 'none', shortLabel = 'ยังไม่เข้าเกณฑ์เกียรตินิยม', bannerText = 'ยังไม่เข้าเกณฑ์ปริญญาเกียรตินิยม';
             if (hasFailGrade) bannerText = 'พบรายวิชาที่ได้ F หรือ U — ไม่เข้าเกณฑ์ปริญญาเกียรตินิยมตามข้อ 27.1.2';
@@ -948,24 +972,29 @@
         }
 
         function renderSummaryBanner() {
+            const courses = getCoursesForSemester(state.semester);
             const semData = getCurrentSemesterData();
             let totalSessions = 0, rateSum = 0;
-            SYLLABUS_COURSES.forEach(c => { const s = computeCourseAttendance(c.id); totalSessions += s.totalRecorded; rateSum += s.rate; });
-            const avgRate = SYLLABUS_COURSES.length > 0 ? rateSum / SYLLABUS_COURSES.length : 0;
+            courses.forEach(c => { const s = computeCourseAttendance(c.id); totalSessions += s.totalRecorded; rateSum += s.rate; });
+            const avgRate = courses.length > 0 ? rateSum / courses.length : 0;
             let semCredits = 0, semPoints = 0;
-            SYLLABUS_COURSES.forEach(c => { if (c.gradingType !== 'SU') { semCredits += c.credits; semPoints += c.credits * (GRADE_POINTS[semData.grades[c.id] || 'A'] ?? 0); } });
+            courses.forEach(c => { if (c.gradingType !== 'SU') { semCredits += c.credits; semPoints += c.credits * (GRADE_POINTS[semData.grades[c.id] || 'A'] ?? 0); } });
             const prevCredits = Number(semData.prevCredits) || 0, prevGpax = Number(semData.prevGpax) || 0;
             const gpax = (prevCredits + semCredits) > 0 ? ((prevCredits * prevGpax) + semPoints) / (prevCredits + semCredits) : 0;
             const honors = evaluateHonors(semData, gpax);
-            document.getElementById('summary-courses').textContent = `${SYLLABUS_COURSES.length} วิชา`;
+            document.getElementById('header-subtitle').textContent = `รหัส 69040597 • คณะเทคโนโลยีการเกษตร • สาขาสัตวศาสตร์ • สจล. • ภาคการศึกษาที่ ${state.semester}`;
+            document.getElementById('summary-courses').textContent = `${courses.length} วิชา`;
             document.getElementById('summary-rate').textContent = `${avgRate.toFixed(1)}%`;
-            document.getElementById('summary-sessions').textContent = `${totalSessions} / ${SYLLABUS_COURSES.length * STANDARD_SESSIONS}`;
+            document.getElementById('summary-sessions').textContent = `${totalSessions} / ${courses.length * STANDARD_SESSIONS}`;
             document.getElementById('summary-gpax').textContent = `${gpax.toFixed(2)} • ${honors.level === 'none' ? 'ปกติ' : 'เกียรตินิยม'}`;
         }
 
         function renderVerticalSchedule() {
+            const courses = getCoursesForSemester(state.semester);
             const container = document.getElementById('vertical-schedule-list');
             const summaryEl = document.getElementById('schedule-type-summary');
+            const pill = document.getElementById('schedule-semester-pill');
+            if (pill) pill.textContent = `ภาคการศึกษาที่ ${state.semester}`;
             if (!container) return;
             const daysOrder = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์'];
             const grouped = Object.fromEntries(daysOrder.map(d => [d, []]));
@@ -976,7 +1005,7 @@
                     : { mode: 'lecture', text: 'บรรยาย' };
             };
             let lectureTotal = 0, labTotal = 0;
-            SYLLABUS_COURSES.forEach(course => {
+            courses.forEach(course => {
                 course.parts.forEach(part => {
                     const st = classify(course, part);
                     if (st.mode === 'lab') labTotal++; else lectureTotal++;
@@ -1003,20 +1032,25 @@
         }
 
         function renderGpaSection() {
+            const courses = getCoursesForSemester(state.semester);
             const semData = getCurrentSemesterData();
             const listEl = document.getElementById('gpa-courses-list');
             document.getElementById('prev-credits').value = semData.prevCredits || 0;
             document.getElementById('prev-gpax').value = semData.prevGpax || 0;
             let semCredits = 0, semPoints = 0;
-            listEl.innerHTML = SYLLABUS_COURSES.map(course => {
-                const isSU = course.gradingType === 'SU';
-                const currentVal = isSU ? (semData.suStatus[course.id] || 'S') : (semData.grades[course.id] || 'A');
-                if (!isSU) { semCredits += course.credits; semPoints += course.credits * (GRADE_POINTS[currentVal] ?? 0); }
-                const opts = isSU
-                    ? `<option value="S" ${currentVal === 'S' ? 'selected' : ''}>S (ผ่าน)</option><option value="U" ${currentVal === 'U' ? 'selected' : ''}>U (ไม่ผ่าน)</option>`
-                    : Object.keys(GRADE_POINTS).map(g => `<option value="${g}" ${currentVal === g ? 'selected' : ''}>${g} (${GRADE_POINTS[g].toFixed(1)})</option>`).join('');
-                return `<div class="gpa-row"><div><div style="font-size:0.84rem;font-weight:800;">${course.name}</div><div style="font-size:0.72rem;color:var(--text-muted);">รหัส ${course.code} • ${course.credits} หน่วยกิต • ${isSU ? 'เกณฑ์ S/U' : 'คำนวณ GPA'}</div></div><select class="select" onchange="updateCourseGrade('${course.id}', this.value)">${opts}</select></div>`;
-            }).join('');
+            if (!courses.length) {
+                listEl.innerHTML = `<div class="gpa-row" style="color:var(--text-muted);">ยังไม่มีรายวิชาในภาคการศึกษา ${state.semester}</div>`;
+            } else {
+                listEl.innerHTML = courses.map(course => {
+                    const isSU = course.gradingType === 'SU';
+                    const currentVal = isSU ? (semData.suStatus[course.id] || 'S') : (semData.grades[course.id] || 'A');
+                    if (!isSU) { semCredits += course.credits; semPoints += course.credits * (GRADE_POINTS[currentVal] ?? 0); }
+                    const opts = isSU
+                        ? `<option value="S" ${currentVal === 'S' ? 'selected' : ''}>S (ผ่าน)</option><option value="U" ${currentVal === 'U' ? 'selected' : ''}>U (ไม่ผ่าน)</option>`
+                        : Object.keys(GRADE_POINTS).map(g => `<option value="${g}" ${currentVal === g ? 'selected' : ''}>${g} (${GRADE_POINTS[g].toFixed(1)})</option>`).join('');
+                    return `<div class="gpa-row"><div><div style="font-size:0.84rem;font-weight:800;">${course.name}</div><div style="font-size:0.72rem;color:var(--text-muted);">รหัส ${course.code} • ${course.credits} หน่วยกิต • ${isSU ? 'เกณฑ์ S/U' : 'คำนวณ GPA'}</div></div><select class="select" onchange="updateCourseGrade('${course.id}', this.value)">${opts}</select></div>`;
+                }).join('');
+            }
             const gpaSem = semCredits > 0 ? semPoints / semCredits : 0;
             const prevCredits = Number(semData.prevCredits) || 0, prevGpax = Number(semData.prevGpax) || 0;
             const gpax = (prevCredits + semCredits) > 0 ? ((prevCredits * prevGpax) + semPoints) / (prevCredits + semCredits) : 0;
@@ -1036,7 +1070,7 @@
 
         function updateCourseGrade(courseId, value) {
             const semData = getCurrentSemesterData();
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === courseId);
             if (!course) return;
             if (course.gradingType === 'SU') semData.suStatus[courseId] = value;
             semData.grades[courseId] = value;
@@ -1060,23 +1094,32 @@
         }
 
         function populateQuickSelectors() {
+            const courses = getCoursesForSemester(state.semester);
             const courseSelect = document.getElementById('quick-course');
+            if (!courses.length) {
+                courseSelect.innerHTML = `<option value="">ไม่มีรายวิชาในภาคนี้</option>`;
+                document.getElementById('quick-part').innerHTML = `<option value="">-</option>`;
+                return;
+            }
             const prevVal = courseSelect.value;
-            courseSelect.innerHTML = SYLLABUS_COURSES.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
-            if (prevVal && SYLLABUS_COURSES.some(c => c.id === prevVal)) courseSelect.value = prevVal;
+            courseSelect.innerHTML = courses.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
+            if (prevVal && courses.some(c => c.id === prevVal)) courseSelect.value = prevVal;
             syncQuickPartOptions();
         }
 
         function syncQuickPartOptions() {
-            const course = SYLLABUS_COURSES.find(c => c.id === document.getElementById('quick-course').value) || SYLLABUS_COURSES[0];
+            const courses = getCoursesForSemester(state.semester);
+            const course = courses.find(c => c.id === document.getElementById('quick-course').value) || courses[0];
+            if (!course) return;
             document.getElementById('quick-part').innerHTML = course.parts.map(p => `<option value="${p.key}">${p.label} (${p.day} ${p.time})</option>`).join('');
         }
 
         function quickCheck(status) {
+            const courses = getCoursesForSemester(state.semester);
             const courseId = document.getElementById('quick-course').value;
             const partKey = document.getElementById('quick-part').value;
             const dateStr = document.getElementById('quick-date').value || getLocalDateString();
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const course = courses.find(c => c.id === courseId);
             if (!course) return;
             const semData = getCurrentSemesterData();
             const logs = semData.logs[courseId] || [];
@@ -1091,14 +1134,21 @@
         }
 
         function renderCourseCards() {
+            const courses = getCoursesForSemester(state.semester);
             const container = document.getElementById('course-cards-container');
+            if (!courses.length) {
+                container.innerHTML = `<div class="card" style="color:var(--text-muted);">ยังไม่มีรายวิชาในภาคการศึกษา ${state.semester}</div>`;
+                return;
+            }
             const selectedDate = document.getElementById('quick-date').value || getLocalDateString();
             const semData = getCurrentSemesterData();
-            container.innerHTML = SYLLABUS_COURSES.map(course => {
+            container.innerHTML = courses.map(course => {
                 const stats = computeCourseAttendance(course.id);
                 const quota = getAbsenceQuotaWarning(course, stats.absentCount);
                 const logs = semData.logs[course.id] || [];
-                const supportsPartToggle = course.id === 'basic-chem' || course.id === 'basic-micro';
+                const hasLecture = course.parts.some(p => p.key === 'lecture');
+                const hasLab = course.parts.some(p => p.key === 'lab');
+                const supportsPartToggle = hasLecture && hasLab;
                 const activePartKey = getCourseActivePartKey(course);
                 const activePartObj = course.parts.find(p => p.key === activePartKey) || course.parts[0];
                 const activeEntry = logs.find(l => l.date === selectedDate && l.part === activePartKey) || logs.find(l => l.date === selectedDate) || null;
@@ -1123,7 +1173,7 @@
                     <article class="card">
                         <div class="course-header">
                             <div>
-                                <div class="course-meta">รหัส ${course.code} • ${course.credits} หน่วยกิต • ${course.gradingType === 'SU' ? 'เกณฑ์ S/U' : 'เกณฑ์ GPA'} • ${course.room}</div>
+                                <div class="course-meta">ภาค ${state.semester} • รหัส ${course.code} • ${course.credits} หน่วยกิต • ${course.gradingType === 'SU' ? 'เกณฑ์ S/U' : 'เกณฑ์ GPA'} • ${course.room}</div>
                                 <h3 class="course-title">${course.name}</h3>
                                 <div class="course-schedule-note">${course.parts.map(p => `<span class="part-chip">${p.label}: ${p.day} ${p.time}</span>`).join('')}</div>
                             </div>
@@ -1161,7 +1211,7 @@
         }
 
         function quickCheckCourse(courseId, status) {
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === courseId);
             if (!course) return;
             const dateStr = document.getElementById('quick-date').value || getLocalDateString();
             const partKey = getCourseActivePartKey(course);
@@ -1179,9 +1229,11 @@
         }
 
         function openDetailModal(courseId) {
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId) || SYLLABUS_COURSES[0];
+            const courses = getCoursesForSemester(state.semester);
+            const course = courses.find(c => c.id === courseId) || courses[0];
+            if (!course) return;
             activeModalCourseId = course.id; activeModalPart = 'all';
-            document.getElementById('modal-code').textContent = `รหัส ${course.code} • ${course.credits} หน่วยกิต • ${course.room}`;
+            document.getElementById('modal-code').textContent = `ภาค ${state.semester} • รหัส ${course.code} • ${course.credits} หน่วยกิต • ${course.room}`;
             document.getElementById('modal-title').textContent = course.name;
             document.getElementById('modal-syllabus-box').innerHTML = `
                 <div><strong>อาจารย์/หน่วยงาน:</strong> ${course.instructor}</div>
@@ -1208,11 +1260,11 @@
             document.getElementById('modal-part-tabs').innerHTML = items.map(item => `<button type="button" class="btn btn-sm ${activeModalPart === item.key ? 'btn-primary' : ''}" onclick="selectModalPart('${item.key}')">${item.label}</button>`).join('');
         }
 
-        function selectModalPart(partKey) { activeModalPart = partKey; const c = SYLLABUS_COURSES.find(x => x.id === activeModalCourseId); if (c) renderModalPartTabs(c); renderModalLogs(); }
+        function selectModalPart(partKey) { activeModalPart = partKey; const c = getCoursesForSemester(state.semester).find(x => x.id === activeModalCourseId); if (c) renderModalPartTabs(c); renderModalLogs(); }
 
         function renderModalLogs() {
             const logsEl = document.getElementById('modal-logs');
-            const course = SYLLABUS_COURSES.find(c => c.id === activeModalCourseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === activeModalCourseId);
             if (!course || !logsEl) return;
             const filtered = (getCurrentSemesterData().logs[course.id] || []).filter(l => activeModalPart === 'all' || l.part === activeModalPart);
             if (!filtered.length) { logsEl.innerHTML = `<div class="log-item" style="color:var(--text-muted);">ยังไม่มีประวัติการเช็กชื่อในวิชานี้</div>`; return; }
@@ -1234,7 +1286,7 @@
         }
 
         function saveInlineModalLog() {
-            const course = SYLLABUS_COURSES.find(c => c.id === activeModalCourseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === activeModalCourseId);
             if (!course) return;
             const partKey = document.getElementById('modal-inline-part').value || course.parts[0].key;
             const dateStr = document.getElementById('modal-inline-date').value || getLocalDateString();
@@ -1256,9 +1308,11 @@
         function closeModalOnBackdrop(e) { if (e.target.id === 'detail-modal') closeDetailModal(); }
 
         function openEditLogModal(courseId, logId) {
-            const targetCourse = SYLLABUS_COURSES.find(c => c.id === courseId) || SYLLABUS_COURSES[0];
+            const courses = getCoursesForSemester(state.semester);
+            const targetCourse = courses.find(c => c.id === courseId) || courses[0];
+            if (!targetCourse) return;
             const courseSelect = document.getElementById('edit-log-course');
-            courseSelect.innerHTML = SYLLABUS_COURSES.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
+            courseSelect.innerHTML = courses.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
             courseSelect.value = targetCourse.id;
             syncEditLogParts();
             const existing = logId ? (getCurrentSemesterData().logs[targetCourse.id] || []).find(l => l.id === logId) : null;
@@ -1274,7 +1328,9 @@
         }
 
         function syncEditLogParts() {
-            const course = SYLLABUS_COURSES.find(c => c.id === document.getElementById('edit-log-course').value) || SYLLABUS_COURSES[0];
+            const courses = getCoursesForSemester(state.semester);
+            const course = courses.find(c => c.id === document.getElementById('edit-log-course').value) || courses[0];
+            if (!course) return;
             document.getElementById('edit-log-part').innerHTML = course.parts.map(p => `<option value="${p.key}">${p.label}</option>`).join('');
         }
 
@@ -1322,7 +1378,7 @@
         }
 
         function requestClearCourseLogs(courseId) {
-            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const course = getCoursesForSemester(state.semester).find(c => c.id === courseId);
             if (!course) return;
             pendingClearCourseId = courseId;
             document.getElementById('confirm-clear-text').textContent = `ต้องการลบประวัติการเช็กชื่อทั้งหมดของ "${course.name}" ในภาค ${state.semester} ใช่หรือไม่`;
@@ -1339,9 +1395,10 @@
         function closeConfirmClearModal() { pendingClearCourseId = null; document.getElementById('confirm-clear-modal').classList.add('hidden'); }
 
         function exportCSV() {
+            const courses = getCoursesForSemester(state.semester);
             const semData = getCurrentSemesterData();
             const rows = [['ภาคการศึกษา', 'รหัสวิชา', 'ชื่อวิชา', 'ภาคเรียนย่อย', 'วันที่', 'ชั่วโมง', 'สถานะ', 'หมายเหตุ']];
-            SYLLABUS_COURSES.forEach(course => {
+            courses.forEach(course => {
                 (semData.logs[course.id] || []).forEach(entry => {
                     const partObj = course.parts.find(p => p.key === entry.part) || course.parts[0];
                     rows.push([state.semester, course.code, course.name, partObj.label, entry.date, entry.hours || 1, STATUS_LABELS[entry.status] || entry.status, entry.note || '']);
@@ -1367,15 +1424,17 @@
             if (lines.length < 2) return null;
             const rev = { 'เข้าเรียน': 'present', 'สาย': 'late', 'ขาด': 'absent', 'ลา': 'leave', 'วันหยุด': 'holiday', present: 'present', late: 'late', absent: 'absent', leave: 'leave', holiday: 'holiday' };
             const imported = {};
+            const allCourses = Object.values(COURSES_BY_SEMESTER).flat();
             for (let i = 1; i < lines.length; i++) {
                 const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"')) || [];
                 if (cols.length < 7) continue;
                 const [sem, code, name, partLabel, date, hours, statusText, note = ''] = cols;
                 const semKey = ['2/2569', '1/2569', '3/2569'].includes(sem) ? sem : state.semester;
-                const course = SYLLABUS_COURSES.find(c => c.code === code || c.name === name);
+                const course = allCourses.find(c => c.code === code || c.name === name);
                 if (!course) continue;
                 const partObj = course.parts.find(p => p.label === partLabel || p.key === partLabel) || course.parts[0];
-                if (!imported[semKey]) imported[semKey] = createDefaultSemesterData();
+                if (!imported[semKey]) imported[semKey] = createDefaultSemesterData(semKey);
+                if (!imported[semKey].logs[course.id]) imported[semKey].logs[course.id] = [];
                 imported[semKey].logs[course.id].push({ id: `csv-${semKey}-${course.id}-${date}-${i}`, part: partObj.key, date: date || getLocalDateString(), status: rev[statusText] || 'present', hours: Math.max(0.5, Number(hours) || 1), note });
             }
             return { semesters: imported };
@@ -1383,10 +1442,11 @@
 
         function mergeSnapshotsSafe(incomingTarget) {
             ['2/2569', '1/2569', '3/2569'].forEach(sem => {
-                const cur = state.semesters[sem] || createDefaultSemesterData();
+                const cur = state.semesters[sem] || createDefaultSemesterData(sem);
                 const inc = incomingTarget.semesters && incomingTarget.semesters[sem];
                 if (!inc) return;
-                SYLLABUS_COURSES.forEach(course => {
+                const courses = getCoursesForSemester(sem);
+                courses.forEach(course => {
                     const existing = [...(cur.logs[course.id] || [])];
                     const seen = new Set(existing.map(l => `${l.date}|${l.part}|${l.status}|${l.hours || 1}`));
                     (inc.logs && inc.logs[course.id] || []).forEach(entry => {
@@ -1409,8 +1469,9 @@
         function switchSyncTab(tab) { ['snapshot', 'import', 'webhook', 'supabase', 'ai'].forEach(t => { document.getElementById(`sync-panel-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`sync-tab-${t}`).className = t === tab ? 'btn btn-sm btn-primary' : 'btn btn-sm'; }); }
 
         function renderSnapshotPanel() {
+            const courses = getCoursesForSemester(state.semester);
             const semData = getCurrentSemesterData();
-            const totalLogs = SYLLABUS_COURSES.reduce((sum, c) => sum + (semData.logs[c.id] || []).length, 0);
+            const totalLogs = courses.reduce((sum, c) => sum + (semData.logs[c.id] || []).length, 0);
             const backup = loadAutoBackup();
             document.getElementById('snap-total-logs').textContent = `${totalLogs} รายการ`;
             document.getElementById('snap-checksum').textContent = computeChecksum(state);
@@ -1460,8 +1521,8 @@
             if (!res.valid || !res.target) { showToast('ข้อมูลยังไม่ผ่านการตรวจสอบ Schema'); return; }
             createAutoBackup('สำรองก่อนนำเข้า');
             if (document.getElementById('import-merge-mode').value === 'replace-after-backup') {
-                const def = { '2/2569': createDefaultSemesterData(), '1/2569': createDefaultSemesterData(), '3/2569': createDefaultSemesterData() };
-                ['2/2569', '1/2569', '3/2569'].forEach(sem => { if (res.target.semesters[sem]) def[sem] = { ...createDefaultSemesterData(), ...res.target.semesters[sem] }; });
+                const def = { '2/2569': createDefaultSemesterData('2/2569'), '1/2569': createDefaultSemesterData('1/2569'), '3/2569': createDefaultSemesterData('3/2569') };
+                ['2/2569', '1/2569', '3/2569'].forEach(sem => { if (res.target.semesters[sem]) def[sem] = { ...createDefaultSemesterData(sem), ...res.target.semesters[sem] }; });
                 state.semesters = def;
             } else mergeSnapshotsSafe(res.target);
             saveState(); renderAll(); renderSnapshotPanel();
@@ -1572,9 +1633,10 @@
         }
 
         function buildOfflineAdvisorSummary() {
-            const risks = SYLLABUS_COURSES.map(c => { const s = computeCourseAttendance(c.id); const q = getAbsenceQuotaWarning(c, s.absentCount); return (q || (s.totalRecorded > 0 && s.rate < 80)) ? `- ${c.name}: ${s.rate.toFixed(1)}%, ขาด ${s.absentCount} ครั้ง` : null; }).filter(Boolean);
-            const target = SYLLABUS_COURSES.find(c => computeCourseAttendance(c.id).absentCount >= 2) || SYLLABUS_COURSES[2];
-            latestAiRecommendation = { courseId: target.id, note: `AI Advisor (${new Date().toLocaleDateString('th-TH')}): เฝ้าระวังโควตาการเข้าเรียน` };
+            const courses = getCoursesForSemester(state.semester);
+            const risks = courses.map(c => { const s = computeCourseAttendance(c.id); const q = getAbsenceQuotaWarning(c, s.absentCount); return (q || (s.totalRecorded > 0 && s.rate < 80)) ? `- ${c.name}: ${s.rate.toFixed(1)}%, ขาด ${s.absentCount} ครั้ง` : null; }).filter(Boolean);
+            const target = courses.find(c => computeCourseAttendance(c.id).absentCount >= 2) || courses[0];
+            latestAiRecommendation = { courseId: target ? target.id : 'basic-chem', note: `AI Advisor (${new Date().toLocaleDateString('th-TH')}): เฝ้าระวังโควตาการเข้าเรียน` };
             return [`ผลวิเคราะห์ออฟไลน์ (ภาค ${state.semester}):`, risks.length ? risks.join('\n') : 'ยังไม่พบรายวิชาที่เข้าขั้นเสี่ยง', `ข้อเสนอแนะ: สำรอง JSON ก่อนซิงก์ทุกครั้ง`].join('\n');
         }
 
@@ -1603,7 +1665,9 @@
 
         function requestApplyAiNotePatch() {
             if (!latestAiRecommendation) buildOfflineAdvisorSummary();
-            const course = SYLLABUS_COURSES.find(c => c.id === latestAiRecommendation.courseId) || SYLLABUS_COURSES[0];
+            const courses = getCoursesForSemester(state.semester);
+            const course = courses.find(c => c.id === latestAiRecommendation.courseId) || courses[0];
+            if (!course) return;
             const semData = getCurrentSemesterData();
             createAutoBackup('สำรองก่อนบันทึกหมายเหตุ AI'); pushUndoSnapshot(semData, `หมายเหตุ AI ${course.name}`);
             const logs = semData.logs[course.id] || [];
@@ -1615,17 +1679,12 @@
         function drawStar(ctx, x, y, spikes, outerR, innerR, color) {
             let rot = Math.PI / 2 * 3;
             const step = Math.PI / spikes;
-            ctx.beginPath();
-            ctx.moveTo(x, y - outerR);
+            ctx.beginPath(); ctx.moveTo(x, y - outerR);
             for (let i = 0; i < spikes; i++) {
-                ctx.lineTo(x + Math.cos(rot) * outerR, y + Math.sin(rot) * outerR);
-                rot += step;
-                ctx.lineTo(x + Math.cos(rot) * innerR, y + Math.sin(rot) * innerR);
-                rot += step;
+                ctx.lineTo(x + Math.cos(rot) * outerR, y + Math.sin(rot) * outerR); rot += step;
+                ctx.lineTo(x + Math.cos(rot) * innerR, y + Math.sin(rot) * innerR); rot += step;
             }
-            ctx.closePath();
-            ctx.fillStyle = color;
-            ctx.fill();
+            ctx.closePath(); ctx.fillStyle = color; ctx.fill();
         }
 
         function dirOffset(lx) { return lx < 0 ? -2 : 2; }
@@ -1738,3 +1797,4 @@
     </script>
 </body>
 </html>
+```
