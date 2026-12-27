@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เช็คเวลาเรียนของ thanyarak — ฉบับเต็ม (1/2569 & 2/2569)</title>
+    <title>เช็คเวลาเรียนของ thanyarak — ฉบับเต็ม (แผน 4 ปี สจล.)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,8 +27,6 @@
             --table-border: #e2e8f0;
             --table-header-bg: #f8fafc;
             --slot-bg: #ffffff;
-            --tracker-card-bg: #ffffff;
-            --tracker-border: #e2e8f0;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -153,7 +151,7 @@
         .course-meta { font-size: 0.7rem; font-weight: 700; color: #64748b; }
         .course-title { margin: 3px 0 0; font-size: 1rem; font-weight: 800; color: #0f172a; }
         .course-schedule-note { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; color: #475569; }
-        .part-chip { padding: 2px 9px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-weight: 600; }
+        .part-chip { padding: 2px 9px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 
         .progress-track { width: 100%; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 12px 0; }
         .progress-fill { height: 100%; background: #059669; border-radius: 999px; transition: width 0.25s ease; }
@@ -194,6 +192,13 @@
         .check-item input { margin-top: 2px; flex-shrink: 0; }
         .honors-rules-list { margin: 0; padding-left: 18px; font-size: 0.74rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
 
+        .cross-term-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+        @media (min-width: 640px) { .cross-term-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .term-chip-box { padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--surface); font-size: 0.73rem; }
+        .term-chip-box.is-current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+        .term-chip-title { font-weight: 800; color: var(--text-page); }
+        .term-chip-meta { margin-top: 2px; color: var(--text-muted); font-size: 0.69rem; }
+
         /* ธีมและแถบประดับคงที่ */
         .theme-decor-christmas, .theme-decor-songkran, .theme-decor-halloween, .theme-decor-loykrathong {
             display: none; justify-content: space-around; align-items: flex-start; padding: 0 12px; height: 28px;
@@ -225,7 +230,7 @@
         body.theme-loykrathong { --bg-page: #eef4fa; --text-page: #172842; --text-muted: #4b6182; --surface: #fbfdff; --surface-muted: #e5eef8; --border-color: #c6d6ea; --accent: #1d4ed8; --accent-hover: #1e40af; }
         body.theme-loykrathong .theme-decor-loykrathong { display: flex; }
 
-        .attendance-lock, .attendance-lock .card, #weekly-schedule-section, #weekly-schedule-section .schedule-day-group, #weekly-schedule-section .schedule-slot {
+        #weekly-schedule-section, #weekly-schedule-section .schedule-day-group, #weekly-schedule-section .schedule-slot {
             background-color: var(--table-bg) !important; border-color: var(--table-border) !important; color: #0f172a !important;
         }
         #weekly-schedule-section .schedule-day-group { background-color: var(--table-header-bg) !important; }
@@ -294,14 +299,22 @@
                 <div class="nav-tabs">
                     <button id="nav-attendance" type="button" class="btn btn-primary" onclick="switchPage('attendance')">เช็คเวลาเรียน</button>
                     <button id="nav-gpa" type="button" class="btn" onclick="switchPage('gpa')">เกรดเฉลี่ย</button>
+                    <button id="nav-plan" type="button" class="btn" onclick="switchPage('plan')">แผน 4 ปี (สจล.)</button>
                 </div>
                 <div class="nav-actions">
                     <label for="semester-select" style="font-size:0.76rem;font-weight:700;">ภาค:</label>
                     <select id="semester-select" class="select" onchange="changeSemester(this.value)">
-                        <option value="2/2569" selected>2/2569</option>
-                        <option value="1/2569">1/2569</option>
-                        <option value="3/2569">3/2569</option>
+                        <option value="1/2569">1/2569 (ปี 1)</option>
+                        <option value="2/2569" selected>2/2569 (ปี 1)</option>
+                        <option value="3/2569">3/2569 (ปี 1)</option>
+                        <option value="1/2570">1/2570 (ปี 2)</option>
+                        <option value="2/2570">2/2570 (ปี 2)</option>
+                        <option value="1/2571">1/2571 (ปี 3)</option>
+                        <option value="2/2571">2/2571 (ปี 3)</option>
+                        <option value="1/2572">1/2572 (ปี 4)</option>
+                        <option value="2/2572">2/2572 (ปี 4)</option>
                     </select>
+                    <button type="button" class="btn btn-primary" onclick="openAddCourseModal()">+ เพิ่มวิชา</button>
                     <button id="nav-sync-ai" type="button" class="btn" onclick="openSyncAiModal('snapshot')">เชื่อมข้อมูล &amp; AI</button>
                     <button type="button" class="btn" onclick="exportCSV()">ส่งออก CSV</button>
                 </div>
@@ -331,31 +344,29 @@
             </div>
         </section>
 
-        <section id="page-attendance" class="attendance-lock" style="display:flex;flex-direction:column;gap:16px;">
+        <section id="page-attendance" class="course-stack">
             <div class="card">
                 <div class="course-header">
                     <div>
-                        <h2 style="margin:0;font-size:1rem;font-weight:800;">เช็คเวลาเรียนด่วน</h2>
-                        <p style="margin:2px 0 0;font-size:0.74rem;color:#64748b;">
-                            กติกา: 1 ครั้ง / วัน / คาบ / รายวิชา • รองรับสถานะ วันหยุด • คำนวณเปอร์เซนต์ตามคอร์สซิลลัส
+                        <h2 style="margin:0;font-size:1.05rem;font-weight:800;">เช็คเวลาเรียนด่วน</h2>
+                        <p style="margin:2px 0 0;font-size:0.74rem;color:var(--text-muted);">
+                            เลือกวันที่ รายวิชา และคาบ (บรรยาย/ปฏิบัติ) เพื่อบันทึกสถานะได้ทันที
                         </p>
                     </div>
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                        <button type="button" class="btn btn-sm" onclick="undoLastAttendance()">ย้อนกลับรายการล่าสุด</button>
-                        <label for="quick-date" style="font-size:0.76rem;font-weight:700;">วันที่:</label>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <label for="quick-date" style="font-size:0.74rem;font-weight:700;">วันที่:</label>
                         <input id="quick-date" type="date" class="input">
                     </div>
                 </div>
-
                 <div class="quick-check-grid">
                     <select id="quick-course" class="select" onchange="syncQuickPartOptions()"></select>
                     <select id="quick-part" class="select"></select>
                     <div class="status-btn-group">
-                        <button type="button" class="btn btn-present" onclick="quickCheck('present')"><span class="status-dot" style="background:#fff;"></span>เข้าเรียน</button>
-                        <button type="button" class="btn btn-late" onclick="quickCheck('late')"><span class="status-dot" style="background:#fff;"></span>สาย</button>
-                        <button type="button" class="btn btn-absent" onclick="quickCheck('absent')"><span class="status-dot" style="background:#fff;"></span>ขาด</button>
-                        <button type="button" class="btn btn-leave" onclick="quickCheck('leave')"><span class="status-dot" style="background:#fff;"></span>ลา</button>
-                        <button type="button" class="btn btn-holiday" onclick="quickCheck('holiday')"><span class="status-dot" style="background:#fff;"></span>วันหยุด</button>
+                        <button type="button" class="btn btn-sm btn-present" onclick="quickCheck('present')"><span class="status-dot" style="background:#fff;"></span>มา</button>
+                        <button type="button" class="btn btn-sm btn-late" onclick="quickCheck('late')"><span class="status-dot" style="background:#fff;"></span>สาย</button>
+                        <button type="button" class="btn btn-sm btn-absent" onclick="quickCheck('absent')"><span class="status-dot" style="background:#fff;"></span>ขาด</button>
+                        <button type="button" class="btn btn-sm btn-leave" onclick="quickCheck('leave')"><span class="status-dot" style="background:#fff;"></span>ลา</button>
+                        <button type="button" class="btn btn-sm btn-holiday" onclick="quickCheck('holiday')"><span class="status-dot" style="background:#fff;"></span>หยุด</button>
                     </div>
                 </div>
             </div>
@@ -367,60 +378,77 @@
             <div class="card">
                 <div class="gpa-header">
                     <div>
-                        <h2 style="margin:0;font-size:1.05rem;font-weight:800;">คำนวณเกรดเฉลี่ยและเกียรตินิยม</h2>
+                        <h2 style="margin:0;font-size:1.05rem;font-weight:800;">คำนวณเกรดเฉลี่ย (GPA / GPAX) &amp; เกียรตินิยม</h2>
                         <p style="margin:3px 0 0;font-size:0.74rem;color:var(--text-muted);">
-                            รายวิชาเกณฑ์ S/U จะไม่ถูกนำไปคำนวณในตัวหาร GPA
+                            เชื่อมโยงเกรดข้ามภาคการศึกษาอัตโนมัติ พร้อมตรวจสอบเกณฑ์เกียรตินิยม สจล.
                         </p>
                     </div>
                     <div class="gpa-badges">
                         <span class="gpa-badge">GPA ภาคนี้: <strong id="gpa-semester">0.00</strong></span>
-                        <span class="gpa-badge">GPAX สะสม: <strong id="gpax-overall">0.00</strong></span>
-                        <span id="honors-badge" class="gpa-badge">สถานะ: ยังไม่เข้าเกณฑ์เกียรตินิยม</span>
+                        <span class="gpa-badge">GPAX เชื่อมโยง: <strong id="gpax-overall">0.00</strong></span>
+                        <span class="gpa-badge" id="honors-badge">สถานะ: ยังไม่เข้าเกณฑ์เกียรตินิยม</span>
                     </div>
                 </div>
 
                 <div class="prev-gpa-grid">
                     <div>
-                        <label for="prev-credits" class="field-label">หน่วยกิตสะสมภาคก่อนหน้า</label>
+                        <label for="prev-credits" class="field-label">หน่วยกิตสะสมก่อนหน้า (นอกแผน 4 ปี)</label>
                         <input id="prev-credits" type="number" min="0" step="1" class="input" style="width:100%;" onchange="updatePrevCredits(this.value)">
                     </div>
                     <div>
-                        <label for="prev-gpax" class="field-label">GPAX สะสมภาคก่อนหน้า</label>
+                        <label for="prev-gpax" class="field-label">GPAX สะสมก่อนหน้า (0.00–4.00)</label>
                         <input id="prev-gpax" type="number" min="0" max="4" step="0.01" class="input" style="width:100%;" onchange="updatePrevGpax(this.value)">
                     </div>
                 </div>
 
-                <div id="gpa-courses-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div id="cross-term-breakdown" class="cross-term-summary"></div>
+
+                <div id="gpa-courses-list" class="course-stack" style="margin-top:14px;"></div>
 
                 <div class="honors-panel">
                     <div class="course-header">
-                        <div>
-                            <h3 style="margin:0;font-size:0.95rem;font-weight:800;">เกณฑ์และเช็กลิสต์ปริญญาเกียรตินิยม (ข้อ 27.1–27.2)</h3>
-                            <p style="margin:2px 0 0;font-size:0.72rem;color:var(--text-muted);">
-                                ข้อมูลเพิ่มเติมสำหรับตรวจสอบคุณสมบัติเบื้องต้นร่วมกับค่า GPAX สะสม
-                            </p>
-                        </div>
-                        <span id="honors-level-pill" class="theme-pill">ยังไม่เข้าเกณฑ์</span>
+                        <h3 style="margin:0;font-size:0.92rem;font-weight:800;">เช็กลิสต์เกณฑ์ปริญญาเกียรตินิยม</h3>
+                        <span id="honors-level-pill" class="theme-pill">ยังไม่เข้าเกณฑ์เกียรตินิยม</span>
                     </div>
-
-                    <div id="honors-status-banner" class="honors-status-banner">กำลังประเมินเกณฑ์เกียรตินิยม...</div>
-
+                    <div id="honors-status-banner" class="honors-status-banner">ยังไม่เข้าเกณฑ์ปริญญาเกียรตินิยม</div>
                     <div class="honors-checklist-grid">
-                        <label class="check-item"><input id="honors-within-plan" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.1 ระยะเวลาการศึกษาไม่เกินแผนหลักสูตร (ไม่นับภาคพิเศษของปีสุดท้าย)</span></label>
-                        <label class="check-item"><input id="honors-no-leave-penalty" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.3 ไม่เคยลาพักการศึกษาเพราะไม่ได้ลงทะเบียนเรียนตามกำหนด</span></label>
-                        <label class="check-item"><input id="honors-no-discipline" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.4 ไม่เคยถูกลงโทษเนื่องจากผิดวินัยนักศึกษา</span></label>
-                        <label class="check-item"><input id="honors-top-cohort" type="checkbox" onchange="updateHonorsCriteria()"><span>27.2.1 GPAX สูงสุดในกลุ่มผู้สำเร็จการศึกษาปีเดียวกันของหลักสูตร</span></label>
-                        <label class="check-item"><input id="honors-transfer-qualified" type="checkbox" onchange="updateHonorsCriteria()"><span>27.2.2–27.2.3 กรณีเทียบโอน: ได้ไม่ต่ำกว่า B หรือ S และเรียนในสถาบัน ≥ 2/3</span></label>
-                        <label class="check-item"><input id="honors-exemption-note" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.5–27.1.6 มีหนังสือยกเว้น/ประกาศสถาบัน (ถ้ามีกรณีศึกษาต่างประเทศ)</span></label>
+                        <label class="check-item"><input id="honors-within-plan" type="checkbox" onchange="updateHonorsCriteria()"><span>เรียนครบตามแผนการศึกษาปกติ (27.1.1)</span></label>
+                        <label class="check-item"><input id="honors-no-leave-penalty" type="checkbox" onchange="updateHonorsCriteria()"><span>ไม่มีการพักการศึกษา/โทษจากเวลาเรียน (27.1.3)</span></label>
+                        <label class="check-item"><input id="honors-no-discipline" type="checkbox" onchange="updateHonorsCriteria()"><span>ไม่เคยถูกลงโทษทางวินัยนักศึกษา (27.1.4)</span></label>
+                        <label class="check-item"><input id="honors-top-cohort" type="checkbox" onchange="updateHonorsCriteria()"><span>อยู่ในกลุ่มคะแนนสูงสุดของรุ่นสำหรับเหรียญทอง (27.2.1)</span></label>
+                        <label class="check-item"><input id="honors-transfer-qualified" type="checkbox" onchange="updateHonorsCriteria()"><span>หน่วยกิตโอน/เทียบโอนผ่านเกณฑ์เกียรตินิยม</span></label>
+                        <label class="check-item"><input id="honors-exemption-note" type="checkbox" onchange="updateHonorsCriteria()"><span>มีบันทึกข้อยกเว้นพิเศษจากคณะ/สถาบัน</span></label>
                     </div>
-
                     <ul class="honors-rules-list">
-                        <li><strong>27.1.2</strong> ไม่มีรายวิชาใดได้ค่าระดับคะแนน F หรือ U (ระบบตรวจสอบจากรายการเกรดในหน้านี้ให้อัตโนมัติ)</li>
-                        <li><strong>27.2.1 เกียรตินิยมอันดับหนึ่งเหรียญทอง:</strong> GPAX ≥ 3.75, สูงสุดในกลุ่มรุ่นของหลักสูตร และไม่เทียบโอนจากสถาบันอื่น</li>
-                        <li><strong>27.2.2 เกียรตินิยมอันดับหนึ่ง:</strong> GPAX ≥ 3.50 (กรณีเทียบโอน ทุกวิชาต้องได้ ≥ B หรือ S และหน่วยกิตในสถาบัน ≥ 2/3)</li>
-                        <li><strong>27.2.3 เกียรตินิยมอันดับสอง:</strong> GPAX ≥ 3.25 (เงื่อนไขเทียบโอนและสัดส่วนหน่วยกิตเช่นเดียวกับอันดับหนึ่ง)</li>
+                        <li>ห้ามมีรายวิชาที่ได้เกรด F หรือ U ข้ามทุกภาคการศึกษา (ข้อ 27.1.2)</li>
+                        <li>เกียรตินิยมอันดับสอง GPAX ≥ 3.25 • อันดับหนึ่ง ≥ 3.50 • เหรียญทอง ≥ 3.75</li>
                     </ul>
                 </div>
+            </div>
+        </section>
+
+        <section id="page-plan" class="hidden">
+            <div class="card">
+                <div class="gpa-header">
+                    <div>
+                        <h2 style="margin:0;font-size:1.05rem;font-weight:800;">แผนการเรียน 4 ปี (สัตวศาสตร์ สจล.)</h2>
+                        <p style="margin:3px 0 0;font-size:0.74rem;color:var(--text-muted);">
+                            สรุปโครงสร้างหน่วยกิตและรายวิชาตามแผนจากไฟล์ Excel • เพิ่ม/ลบวิชาแยกตามปีและภาคการศึกษาได้
+                        </p>
+                    </div>
+                    <div class="gpa-badges">
+                        <span class="gpa-badge">หน่วยกิตในแผน: <strong id="plan-total-credits">0</strong></span>
+                        <span class="gpa-badge">เทียบกับเกณฑ์จบ: <strong id="plan-target-credits">126+</strong></span>
+                        <span class="gpa-badge">GPAX เชื่อมโยง: <strong id="plan-linked-gpax">0.00</strong></span>
+                    </div>
+                </div>
+                <div class="course-quick-bar" style="margin-top:12px;">
+                    <div class="course-quick-meta">
+                        <span>จัดการรายวิชาครบทั้ง 4 ปีการศึกษา (2569–2572)</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openAddCourseModal()">+ เพิ่มรายวิชาใหม่</button>
+                </div>
+                <div id="plan-years-grid" class="course-stack" style="margin-top:14px;"></div>
             </div>
         </section>
 
@@ -442,6 +470,79 @@
             <div id="vertical-schedule-list" class="schedule-days"></div>
         </section>
     </main>
+
+    <!-- โมดอลเพิ่มรายวิชาใหม่ -->
+    <div id="add-course-modal" class="modal-backdrop hidden" onclick="closeAddCourseBackdrop(event)">
+        <div class="modal-panel narrow">
+            <div class="modal-head">
+                <h3 style="margin:0;font-size:1rem;font-weight:800;">เพิ่มรายวิชาใหม่</h3>
+                <button type="button" class="btn btn-sm" onclick="closeAddCourseModal()">ปิด</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="modal-grid-2">
+                    <div>
+                        <label for="new-course-semester" class="field-label">ปี/ภาคการศึกษา</label>
+                        <select id="new-course-semester" class="select" style="width:100%;">
+                            <option value="1/2569">1/2569 (ปี 1)</option>
+                            <option value="2/2569" selected>2/2569 (ปี 1)</option>
+                            <option value="3/2569">3/2569 (ปี 1)</option>
+                            <option value="1/2570">1/2570 (ปี 2)</option>
+                            <option value="2/2570">2/2570 (ปี 2)</option>
+                            <option value="1/2571">1/2571 (ปี 3)</option>
+                            <option value="2/2571">2/2571 (ปี 3)</option>
+                            <option value="1/2572">1/2572 (ปี 4)</option>
+                            <option value="2/2572">2/2572 (ปี 4)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="new-course-code" class="field-label">รหัสวิชา</label>
+                        <input id="new-course-code" type="text" class="input" style="width:100%;" placeholder="เช่น 04036101">
+                    </div>
+                </div>
+                <div>
+                    <label for="new-course-name" class="field-label">ชื่อรายวิชา</label>
+                    <input id="new-course-name" type="text" class="input" style="width:100%;" placeholder="เช่น สรีรวิทยาสัตว์เบื้องต้น">
+                </div>
+                <div class="modal-grid-2">
+                    <div>
+                        <label for="new-course-credits" class="field-label">หน่วยกิต</label>
+                        <input id="new-course-credits" type="number" min="1" max="12" step="1" value="3" class="input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label for="new-course-grading" class="field-label">รูปแบบการตัดเกรด</label>
+                        <select id="new-course-grading" class="select" style="width:100%;">
+                            <option value="GPA">GPA (A–F)</option>
+                            <option value="SU">S/U (ผ่าน/ไม่ผ่าน)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-grid-2">
+                    <div>
+                        <label for="new-course-day" class="field-label">วันเรียน</label>
+                        <select id="new-course-day" class="select" style="width:100%;">
+                            <option value="จันทร์">จันทร์</option>
+                            <option value="อังคาร">อังคาร</option>
+                            <option value="พุธ">พุธ</option>
+                            <option value="พฤหัส">พฤหัส</option>
+                            <option value="ศุกร์">ศุกร์</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="new-course-time" class="field-label">เวลาเรียน</label>
+                        <input id="new-course-time" type="text" class="input" style="width:100%;" value="09:00 - 12:00">
+                    </div>
+                </div>
+                <div>
+                    <label for="new-course-room" class="field-label">ห้องเรียน / อาคาร</label>
+                    <input id="new-course-room" type="text" class="input" style="width:100%;" placeholder="เช่น คณะเทคโนโลยีการเกษตร">
+                </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" class="btn btn-sm" onclick="closeAddCourseModal()">ยกเลิก</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="saveNewCourse()">บันทึกรายวิชา</button>
+            </div>
+        </div>
+    </div>
 
     <!-- โมดอลรายละเอียด / ประวัติ -->
     <div id="detail-modal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
@@ -580,74 +681,70 @@
                     <button type="button" class="btn btn-sm" onclick="copySnapshotJson()">คัดลอก JSON</button>
                     <button type="button" class="btn btn-sm btn-danger-soft" onclick="restoreLatestBackup()">กู้คืนจากจุดสำรองล่าสุด</button>
                 </div>
-                <textarea id="snapshot-json-preview" class="textarea" readonly aria-label="ตัวอย่าง JSON สแนปช็อต"></textarea>
+                <textarea id="snapshot-json-preview" class="textarea" readonly></textarea>
             </div>
 
             <div id="sync-panel-import" class="sync-box hidden">
-                <div class="modal-grid-2">
-                    <div><label for="import-file-input" class="field-label">เลือกไฟล์ JSON หรือ CSV</label><input id="import-file-input" type="file" accept=".json,.csv,application/json,text/csv" class="input" style="width:100%;" onchange="handleImportFileChange(event)"></div>
-                    <div>
-                        <label for="import-merge-mode" class="field-label">โหมดการผสานข้อมูล</label>
-                        <select id="import-merge-mode" class="select" style="width:100%;">
-                            <option value="merge-safe">ผสานไม่ทับข้อมูลเดิม (แนะนำ)</option>
-                            <option value="replace-after-backup">แทนที่ทั้งหมดหลังสำรองอัตโนมัติ</option>
-                        </select>
-                    </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <input id="import-file-input" type="file" accept=".json,.csv,text/csv,application/json" class="input" onchange="handleImportFileChange(event)">
+                    <select id="import-merge-mode" class="select">
+                        <option value="merge-safe">ผสานปลอดภัย (ไม่ทับของเดิม)</option>
+                        <option value="replace-after-backup">สำรองก่อนแล้วแทนที่ภาคที่เลือก</option>
+                    </select>
                 </div>
-                <div><label for="import-payload-text" class="field-label">วางเนื้อหา JSON Backup หรือ CSV</label><textarea id="import-payload-text" class="textarea"></textarea></div>
-                <div id="import-validation-msg" class="honors-status-banner">พร้อมตรวจสอบโครงสร้างข้อมูล</div>
+                <textarea id="import-payload-text" class="textarea" placeholder="วาง JSON Backup หรือ CSV ที่ส่งออกไว้ที่นี่..."></textarea>
+                <div id="import-validation-msg" style="font-size:0.74rem;font-weight:700;color:var(--text-muted);">พร้อมตรวจสอบข้อมูล</div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
                     <button type="button" class="btn btn-sm" onclick="validateImportPayload()">ตรวจสอบ Schema</button>
-                    <button type="button" class="btn btn-sm btn-primary" onclick="applyImportPayload()">ยืนยันนำเข้า / ผสานข้อมูล</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="applyImportPayload()">นำเข้า / ผสานข้อมูล</button>
                 </div>
             </div>
 
             <div id="sync-panel-webhook" class="sync-box hidden">
                 <div class="modal-grid-2">
-                    <div><label for="webhook-url" class="field-label">Webhook / REST Endpoint URL</label><input id="webhook-url" type="url" class="input" style="width:100%;"></div>
-                    <div><label for="webhook-token" class="field-label">Bearer / API Key (ไม่บังคับ)</label><input id="webhook-token" type="password" class="input" style="width:100%;"></div>
+                    <div><label for="webhook-url" class="field-label">Webhook / REST Endpoint URL</label><input id="webhook-url" type="url" class="input" style="width:100%;" placeholder="https://script.google.com/macros/s/.../exec"></div>
+                    <div><label for="webhook-token" class="field-label">Bearer Token (ไม่บังคับ)</label><input id="webhook-token" type="password" class="input" style="width:100%;"></div>
                 </div>
-                <label class="check-item"><input id="webhook-save-token" type="checkbox"><span>บันทึกโทเคนใน localStorage ของเบราว์เซอร์นี้</span></label>
+                <label class="check-item"><input id="webhook-save-token" type="checkbox"><span>บันทึก Token ไว้ในเครื่อง (ค่าเริ่มต้น: เก็บเฉพาะเซสชัน)</span></label>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
                     <button type="button" class="btn btn-sm" onclick="saveWebhookConfig()">บันทึกการตั้งค่า</button>
                     <button type="button" class="btn btn-sm" onclick="testWebhookConnection()">ทดสอบการเชื่อมต่อ</button>
-                    <button type="button" class="btn btn-sm btn-primary" onclick="pushSnapshotToWebhook()">ส่งสแนปช็อตขึ้น (Push)</button>
-                    <button type="button" class="btn btn-sm" onclick="pullAndMergeWebhook()">ดึงและผสานข้อมูล (Pull &amp; Merge)</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="pushSnapshotToWebhook()">ส่งสแนปช็อตขึ้น Cloud</button>
+                    <button type="button" class="btn btn-sm" onclick="pullAndMergeWebhook()">ดึงและผสานจาก Cloud</button>
                 </div>
-                <div id="webhook-status-log" class="honors-status-banner">ยังไม่ได้ทดสอบการเชื่อมต่อ Endpoint</div>
+                <div id="webhook-status-log" style="font-size:0.74rem;color:var(--text-muted);">ยังไม่เริ่มการซิงก์</div>
             </div>
 
             <div id="sync-panel-supabase" class="sync-box hidden">
-                <div class="honors-status-banner">ใช้ <strong>Supabase Publishable Key</strong> สำหรับฝั่งเบราว์เซอร์ (ห้ามใช้ <code>service_role</code>) และเปิด RLS ให้เหมาะสม</div>
                 <div class="modal-grid-2">
-                    <div><label for="supabase-url" class="field-label">Project URL</label><input id="supabase-url" type="url" class="input" style="width:100%;" placeholder="https://xxxxxxxxxxxx.supabase.co"></div>
-                    <div><label for="supabase-key" class="field-label">Publishable Key (Client-side)</label><input id="supabase-key" type="text" class="input" style="width:100%;" autocomplete="off"></div>
+                    <div><label for="supabase-url" class="field-label">Supabase Project URL</label><input id="supabase-url" type="url" class="input" style="width:100%;" placeholder="https://xxxx.supabase.co"></div>
+                    <div><label for="supabase-key" class="field-label">Publishable / Anon Key</label><input id="supabase-key" type="password" class="input" style="width:100%;"></div>
                 </div>
                 <div class="modal-grid-2">
                     <div><label for="supabase-table" class="field-label">ชื่อตาราง</label><input id="supabase-table" type="text" class="input" style="width:100%;" value="attendance_snapshots"></div>
-                    <div><label for="supabase-record-key" class="field-label">คีย์บันทึก</label><input id="supabase-record-key" type="text" class="input" style="width:100%;" value="tanyarak-2-2569"></div>
+                    <div><label for="supabase-record-key" class="field-label">Record Key</label><input id="supabase-record-key" type="text" class="input" style="width:100%;" value="tanyarak-2-2569"></div>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                    <button type="button" class="btn btn-sm" onclick="saveSupabaseConfig()">บันทึกการตั้งค่า Supabase</button>
+                    <button type="button" class="btn btn-sm" onclick="saveSupabaseConfig()">บันทึกการตั้งค่า</button>
                     <button type="button" class="btn btn-sm" onclick="testSupabaseConnection()">ทดสอบการเชื่อมต่อ</button>
-                    <button type="button" class="btn btn-sm btn-primary" onclick="pushSupabaseSnapshot()">ส่งสแนปช็อตขึ้น (Push)</button>
-                    <button type="button" class="btn btn-sm" onclick="pullAndMergeSupabase()">ดึงและผสานข้อมูล (Pull &amp; Merge)</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="pushSupabaseSnapshot()">ส่งสแนปช็อตขึ้น Supabase</button>
+                    <button type="button" class="btn btn-sm" onclick="pullAndMergeSupabase()">ดึงและผสานจาก Supabase</button>
                 </div>
-                <div id="supabase-status-log" class="honors-status-banner">พร้อมตั้งค่า Project URL และทดสอบการเชื่อมต่อ Supabase</div>
+                <div id="supabase-status-log" style="font-size:0.74rem;color:var(--text-muted);">ยังไม่เริ่มการซิงก์ Supabase</div>
             </div>
 
             <div id="sync-panel-ai" class="sync-box hidden">
                 <div class="modal-grid-2">
-                    <div><label for="gemini-api-key" class="field-label">Gemini API Key (ไม่บังคับ — เก็บเฉพาะในหน่วยความจำชั่วคราว)</label><input id="gemini-api-key" type="password" class="input" style="width:100%;" placeholder="AIza..."></div>
-                    <div><label for="ai-prompt-input" class="field-label">คำถามหรือบริบท</label><input id="ai-prompt-input" type="text" class="input" style="width:100%;"></div>
+                    <div><label for="gemini-api-key" class="field-label">Gemini API Key (ไม่บังคับ — มีโหมดวิเคราะห์ออฟไลน์)</label><input id="gemini-api-key" type="password" class="input" style="width:100%;"></div>
+                    <div><label for="ai-prompt-input" class="field-label">คำถามหรือเป้าหมายที่ต้องการให้ช่วยวิเคราะห์</label><input id="ai-prompt-input" type="text" class="input" style="width:100%;" placeholder="เช่น วิเคราะห์วิชาที่เสี่ยงติด F/U และวางแผนทบทวน"></div>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                    <button type="button" class="btn btn-sm btn-primary" onclick="runAiAdvisor()">วิเคราะห์ความเสี่ยง &amp; เกียรตินิยม</button>
-                    <button type="button" class="btn btn-sm" onclick="copyAiSnippet()">คัดลอกโค้ด GAS</button>
-                    <button type="button" class="btn btn-sm" onclick="requestApplyAiNotePatch()">นำหมายเหตุแนะนำไปบันทึก</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="runAiAdvisor()">วิเคราะห์ความเสี่ยง &amp; แนะนำ</button>
+                    <button type="button" class="btn btn-sm" onclick="copyAiSnippet()">คัดลอกโค้ด Google Apps Script</button>
+                    <button type="button" class="btn btn-sm" onclick="requestApplyAiNotePatch()">บันทึกหมายเหตุแนะนำลงรายวิชา</button>
                 </div>
-                <div id="ai-advice-output" class="honors-status-banner" style="white-space:pre-line;">กดปุ่ม "วิเคราะห์ความเสี่ยง &amp; เกียรตินิยม"</div>
-                <div><div class="field-label">ตัวอย่างโค้ดเชื่อมข้อมูล (GAS)</div><pre id="ai-code-snippet" class="code-snippet"></pre></div>
+                <pre id="ai-advice-output" class="code-snippet">กด "วิเคราะห์ความเสี่ยง &amp; แนะนำ" เพื่อประเมินสถานะการเข้าเรียน</pre>
+                <pre id="ai-code-snippet" class="code-snippet"></pre>
             </div>
         </div>
     </div>
@@ -656,6 +753,7 @@
 
     <script>
         const STORAGE_KEY = 'thanyarak_attendance_full_v4';
+        const CUSTOM_COURSES_KEY = 'thanyarak_custom_courses_v1';
         const FX_STORAGE_KEY = 'tanyarak_fx_by_theme_v1';
         const BACKUP_STORAGE_KEY = 'tanyarak_auto_backup_v1';
         const SYNC_CONFIG_KEY = 'tanyarak_sync_config_v1';
@@ -665,6 +763,8 @@
         const SUPABASE_RECORD_KEY = 'tanyarak_supabase_record_key';
         const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_i8X7VO4mCKbIYyTIty2rSA_9hOOFEdT';
         const STANDARD_SESSIONS = 16;
+
+        const SEMESTER_ORDER = ['1/2569', '2/2569', '3/2569', '1/2570', '2/2570', '1/2571', '2/2571', '1/2572', '2/2572'];
 
         const COURSES_BY_SEMESTER = {
             '2/2569': [
@@ -686,8 +786,71 @@
                 { id: 'psychology-comm', code: '90643004', name: 'psychology in communication', credits: 3, day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'งานกลุ่ม + รายงาน + สอบ', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00' }] },
                 { id: 'cross-cultural-comm', code: '90643008', name: 'cross cultural communication', credits: 3, day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'นำเสนอ + รายงาน + สอบ', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00' }] }
             ],
-            '3/2569': []
+            '3/2569': [],
+            '1/2570': [],
+            '2/2570': [],
+            '1/2571': [],
+            '2/2571': [],
+            '1/2572': [],
+            '2/2572': []
         };
+
+        const FOUR_YEAR_PLAN = [
+            {
+                yearLabel: 'ชั้นปีที่ 1 (2569)',
+                terms: [
+                    {
+                        term: '1/2569',
+                        credits: 20,
+                        courses: [
+                            { code: '04006010', name: 'Biology for agriculture', credits: 3, type: 'วิชาเฉพาะ' },
+                            { code: '04006015', name: 'mathematic for agriculture', credits: 3, type: 'วิชาเฉพาะ' },
+                            { code: '04036018', name: 'technology for smart agricultuer', credits: 3, type: 'วิชาเฉพาะ' },
+                            { code: '90641012', name: 'dream and happiness farms', credits: 2, type: 'S/U' },
+                            { code: '90643001', name: 'introduction to english communication skills', credits: 3, type: 'GE' },
+                            { code: '90643004', name: 'psychology in communication', credits: 3, type: 'GE' },
+                            { code: '90643008', name: 'cross cultural communication', credits: 3, type: 'GE' }
+                        ]
+                    },
+                    {
+                        term: '2/2569',
+                        credits: 22,
+                        courses: [
+                            { code: '04006020', name: 'basic chemistry for agriculture', credits: 3, type: 'GPA' },
+                            { code: '04006034', name: 'basic microbiology for agriculture', credits: 3, type: 'GPA' },
+                            { code: '04036005', name: 'sustainable livestock production', credits: 3, type: 'GPA' },
+                            { code: '04036000', name: 'roles and professional image in animal science', credits: 2, type: 'GPA' },
+                            { code: '90641004', name: 'Team-project 1', credits: 2, type: 'S/U' },
+                            { code: '90641007', name: 'digital citizen', credits: 3, type: 'S/U' },
+                            { code: '90642148', name: 'ศิลปะการพัฒนาอารมณ์', credits: 3, type: 'GPA' },
+                            { code: '90644058', name: 'CHINESE FANDOM', credits: 3, type: 'GPA' }
+                        ]
+                    },
+                    { term: '3/2569', credits: 0, note: 'ภาคฤดูร้อน (เสริม/ฝึกงานตามแผน)' }
+                ]
+            },
+            {
+                yearLabel: 'ชั้นปีที่ 2 (2570)',
+                terms: [
+                    { term: '1/2570', credits: 18, note: 'วิชาแกนสัตวศาสตร์ (กายวิภาค/สรีรวิทยา/โภชนศาสตร์)' },
+                    { term: '2/2570', credits: 18, note: 'การผลิตสัตว์เศรษฐกิจ & ปฏิบัติการฟาร์ม' }
+                ]
+            },
+            {
+                yearLabel: 'ชั้นปีที่ 3 (2571)',
+                terms: [
+                    { term: '1/2571', credits: 18, note: 'พันธุศาสตร์/การปรับปรุงพันธุ์/สุขศาสตร์สัตว์' },
+                    { term: '2/2571', credits: 18, note: 'วิชาเลือกสาขา & เตรียมโครงงานวิจัย' }
+                ]
+            },
+            {
+                yearLabel: 'ชั้นปีที่ 4 (2572)',
+                terms: [
+                    { term: '1/2572', credits: 12, note: 'สหกิจศึกษา / ปัญหาพิเศษ / วิชาเลือก' },
+                    { term: '2/2572', credits: 12, note: 'สัมมนา / โครงงานสัตวศาสตร์ (ครบหลักสูตร)' }
+                ]
+            }
+        ];
 
         const GRADE_POINTS = { 'A': 4.0, 'B+': 3.5, 'B': 3.0, 'C+': 2.5, 'C': 2.0, 'D+': 1.5, 'D': 1.0, 'F': 0.0 };
         const STATUS_LABELS = { present: 'เข้าเรียน', late: 'สาย', absent: 'ขาด', leave: 'ลา', holiday: 'วันหยุด' };
@@ -702,8 +865,33 @@
         };
         const THEME_ORDER = ['christmas', 'songkran', 'vintage', 'halloween', 'loykrathong', 'normal'];
 
+        let customCoursesBySemester = loadCustomCourses();
+
+        function loadCustomCourses() {
+            const fallback = Object.fromEntries(SEMESTER_ORDER.map(s => [s, []]));
+            try {
+                const raw = localStorage.getItem(CUSTOM_COURSES_KEY);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                SEMESTER_ORDER.forEach(s => {
+                    fallback[s] = Array.isArray(parsed[s]) ? parsed[s] : [];
+                });
+                return fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveCustomCourses() {
+            try {
+                localStorage.setItem(CUSTOM_COURSES_KEY, JSON.stringify(customCoursesBySemester));
+            } catch (e) {}
+        }
+
         function getCoursesForSemester(sem) {
-            return COURSES_BY_SEMESTER[sem] || COURSES_BY_SEMESTER['2/2569'];
+            const base = COURSES_BY_SEMESTER[sem] || [];
+            const custom = customCoursesBySemester[sem] || [];
+            return [...base, ...custom];
         }
 
         function getLocalDateString() {
@@ -732,13 +920,11 @@
 
         function loadState() {
             const defaultFx = { christmas: true, songkran: true, vintage: true, halloween: true, loykrathong: true, normal: true };
+            const semestersInit = {};
+            SEMESTER_ORDER.forEach(sem => { semestersInit[sem] = createDefaultSemesterData(sem); });
             const fallback = {
                 semester: '2/2569', page: 'attendance', themeMode: 'christmas', fxEnabled: { ...defaultFx },
-                semesters: {
-                    '2/2569': createDefaultSemesterData('2/2569'),
-                    '1/2569': createDefaultSemesterData('1/2569'),
-                    '3/2569': createDefaultSemesterData('3/2569')
-                }
+                semesters: semestersInit
             };
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -751,7 +937,7 @@
                 if (!raw) return { ...fallback, fxEnabled: savedFx };
                 const parsed = JSON.parse(raw);
                 const semesters = {};
-                ['2/2569', '1/2569', '3/2569'].forEach(sem => {
+                SEMESTER_ORDER.forEach(sem => {
                     const def = createDefaultSemesterData(sem);
                     const src = (parsed.semesters && parsed.semesters[sem]) || {};
                     semesters[sem] = {
@@ -766,8 +952,8 @@
                     };
                 });
                 return {
-                    semester: ['2/2569', '1/2569', '3/2569'].includes(parsed.semester) ? parsed.semester : '2/2569',
-                    page: parsed.page === 'gpa' ? 'gpa' : 'attendance',
+                    semester: SEMESTER_ORDER.includes(parsed.semester) ? parsed.semester : '2/2569',
+                    page: ['gpa', 'plan'].includes(parsed.page) ? parsed.page : 'attendance',
                     themeMode: THEME_ORDER.includes(parsed.themeMode) ? parsed.themeMode : 'christmas',
                     fxEnabled: { ...savedFx, ...(parsed.fxEnabled || {}) },
                     semesters
@@ -823,6 +1009,81 @@
             toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
         }
 
+        function openAddCourseModal(presetSemester) {
+            const semSelect = document.getElementById('new-course-semester');
+            semSelect.value = SEMESTER_ORDER.includes(presetSemester) ? presetSemester : state.semester;
+            document.getElementById('new-course-code').value = '';
+            document.getElementById('new-course-name').value = '';
+            document.getElementById('new-course-credits').value = '3';
+            document.getElementById('new-course-grading').value = 'GPA';
+            document.getElementById('new-course-day').value = 'จันทร์';
+            document.getElementById('new-course-time').value = '09:00 - 12:00';
+            document.getElementById('new-course-room').value = 'คณะเทคโนโลยีการเกษตร';
+            document.getElementById('add-course-modal').classList.remove('hidden');
+        }
+
+        function closeAddCourseModal() { document.getElementById('add-course-modal').classList.add('hidden'); }
+        function closeAddCourseBackdrop(e) { if (e.target.id === 'add-course-modal') closeAddCourseModal(); }
+
+        function saveNewCourse() {
+            const sem = document.getElementById('new-course-semester').value;
+            const code = (document.getElementById('new-course-code').value || '').trim() || `CUSTOM-${Date.now().toString().slice(-4)}`;
+            const name = (document.getElementById('new-course-name').value || '').trim();
+            if (!name) { showToast('กรุณากรอกชื่อรายวิชา'); return; }
+            const credits = Math.max(1, Math.min(12, Number(document.getElementById('new-course-credits').value) || 3));
+            const gradingType = document.getElementById('new-course-grading').value === 'SU' ? 'SU' : 'GPA';
+            const day = document.getElementById('new-course-day').value || 'จันทร์';
+            const time = (document.getElementById('new-course-time').value || '').trim() || '09:00 - 12:00';
+            const room = (document.getElementById('new-course-room').value || '').trim() || 'คณะเทคโนโลยีการเกษตร';
+            const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+            const newCourse = {
+                id, code, name, credits, day, period: 'กำหนดเอง', time, room,
+                instructor: 'รายวิชาที่เพิ่มเอง',
+                gradingType,
+                assessment: gradingType === 'SU' ? 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)' : 'ประเมินตามเกณฑ์รายวิชา',
+                absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา',
+                syllabusSessions: STANDARD_SESSIONS,
+                isCustom: true,
+                parts: [{ key: 'lecture', label: 'บรรยาย', day, period: 'กำหนดเอง', time, room }]
+            };
+
+            if (!customCoursesBySemester[sem]) customCoursesBySemester[sem] = [];
+            customCoursesBySemester[sem].push(newCourse);
+            saveCustomCourses();
+
+            if (!state.semesters[sem]) state.semesters[sem] = createDefaultSemesterData(sem);
+            const semData = state.semesters[sem];
+            semData.logs[id] = [];
+            semData.grades[id] = gradingType === 'SU' ? 'S' : 'A';
+            semData.suStatus[id] = gradingType === 'SU' ? 'S' : null;
+            semData.syllabusSessions[id] = STANDARD_SESSIONS;
+            semData.activePartByCourse[id] = 'lecture';
+
+            state.semester = sem;
+            saveState();
+            closeAddCourseModal();
+            renderAll();
+            showToast(`เพิ่มวิชา "${name}" ในภาค ${sem} แล้ว`);
+        }
+
+        function removeCustomCourse(semester, courseId) {
+            const list = customCoursesBySemester[semester] || [];
+            const target = list.find(c => c.id === courseId);
+            if (!target) return;
+            customCoursesBySemester[semester] = list.filter(c => c.id !== courseId);
+            saveCustomCourses();
+            if (state.semesters[semester]) {
+                delete state.semesters[semester].logs[courseId];
+                delete state.semesters[semester].grades[courseId];
+                delete state.semesters[semester].suStatus[courseId];
+                delete state.semesters[semester].syllabusSessions[courseId];
+            }
+            saveState();
+            renderAll();
+            showToast(`ลบวิชา "${target.name}" ออกจากภาค ${semester} แล้ว`);
+        }
+
         function pushUndoSnapshot(semData, label) {
             if (!Array.isArray(semData.undoStack)) semData.undoStack = [];
             semData.undoStack.push({ label, timestamp: Date.now(), logs: JSON.parse(JSON.stringify(semData.logs)) });
@@ -843,9 +1104,7 @@
             const semData = getCurrentSemesterData();
             const parsed = Number(sessionsValue);
             semData.syllabusSessions[courseId] = Number.isFinite(parsed) && parsed > 0 ? Math.min(120, Math.round(parsed)) : (course.syllabusSessions || STANDARD_SESSIONS);
-            saveState();
-            renderCourseCards();
-            renderSummaryBanner();
+            saveState(); renderCourseCards(); renderSummaryBanner();
             if (!document.getElementById('detail-modal').classList.contains('hidden') && activeModalCourseId === courseId) openDetailModal(courseId);
             showToast(`อัปเดตซิลลัส ${course.name}: ${semData.syllabusSessions[courseId]} คาบ`);
         }
@@ -877,26 +1136,26 @@
         }
 
         function switchPage(page) {
-            state.page = page === 'gpa' ? 'gpa' : 'attendance';
+            state.page = ['gpa', 'plan'].includes(page) ? page : 'attendance';
             document.getElementById('page-attendance').classList.toggle('hidden', state.page !== 'attendance');
             document.getElementById('page-gpa').classList.toggle('hidden', state.page !== 'gpa');
+            document.getElementById('page-plan').classList.toggle('hidden', state.page !== 'plan');
             document.getElementById('nav-attendance').className = state.page === 'attendance' ? 'btn btn-primary' : 'btn';
             document.getElementById('nav-gpa').className = state.page === 'gpa' ? 'btn btn-primary' : 'btn';
+            document.getElementById('nav-plan').className = state.page === 'plan' ? 'btn btn-primary' : 'btn';
             saveState();
         }
 
         function changeSemester(sem) {
             state.semester = sem;
-            saveState();
-            renderAll();
+            saveState(); renderAll();
             showToast(`เปลี่ยนเป็นภาคการศึกษา ${sem}`);
         }
 
         function cycleThemeMode() {
             const idx = THEME_ORDER.indexOf(state.themeMode);
             state.themeMode = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
-            saveState();
-            applyThemeAndEffects();
+            saveState(); applyThemeAndEffects();
             if (typeof reseedFxParticlesFn === 'function') reseedFxParticlesFn();
             showToast(`สลับเป็นธีม${THEME_META[state.themeMode].label}`);
         }
@@ -904,8 +1163,7 @@
         function toggleThemeEffect() {
             const mode = state.themeMode;
             state.fxEnabled[mode] = !Boolean(state.fxEnabled[mode]);
-            saveState();
-            applyThemeAndEffects();
+            saveState(); applyThemeAndEffects();
             if (state.fxEnabled[mode] && typeof reseedFxParticlesFn === 'function') reseedFxParticlesFn();
             showToast(state.fxEnabled[mode] ? `เปิดเอฟเฟกต์${THEME_META[mode].label}` : `ปิดเฉพาะเอฟเฟกต์${THEME_META[mode].label}`);
         }
@@ -939,54 +1197,66 @@
         }
 
         function loadAutoBackup() {
-            try {
-                const raw = localStorage.getItem(BACKUP_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) { return null; }
+            try { const raw = localStorage.getItem(BACKUP_STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
         }
 
         function restoreLatestBackup() {
             const backup = loadAutoBackup();
             if (!backup || !backup.snapshot) { showToast('ไม่พบจุดสำรองข้อมูลในเครื่อง'); return; }
             state = { ...state, ...backup.snapshot, semesters: backup.snapshot.semesters || state.semesters, fxEnabled: { ...state.fxEnabled, ...(backup.snapshot.fxEnabled || {}) } };
-            saveState();
-            switchPage(state.page);
-            renderAll();
-            renderSnapshotPanel();
+            saveState(); switchPage(state.page); renderAll(); renderSnapshotPanel();
             showToast('กู้คืนข้อมูลจากจุดสำรองล่าสุดเรียบร้อย');
         }
 
-        function evaluateHonors(semData, gpax) {
-            const courses = getCoursesForSemester(state.semester);
-            const c = semData.honorsCriteria || {};
-            const hasFailGrade = courses.some(course => course.gradingType === 'SU' ? ((semData.suStatus && semData.suStatus[course.id] === 'U') || semData.grades[course.id] === 'U') : semData.grades[course.id] === 'F');
-            const baseEligible = !hasFailGrade && Boolean(c.withinPlan) && Boolean(c.noLeavePenalty) && Boolean(c.noDiscipline);
+        function computeLinkedAcademicSummary() {
+            const currentSemData = getCurrentSemesterData();
+            const baseCredits = Math.max(0, Number(currentSemData.prevCredits) || 0);
+            const baseGpax = Math.min(4, Math.max(0, Number(currentSemData.prevGpax) || 0));
+            let totalCredits = baseCredits;
+            let totalPoints = baseCredits * baseGpax;
+            let hasFailAcrossTerms = false;
+            const failCourses = [];
+
+            const termBreakdown = SEMESTER_ORDER.map(sem => {
+                const semData = state.semesters[sem] || createDefaultSemesterData(sem);
+                const courses = getCoursesForSemester(sem);
+                let credits = 0, points = 0;
+                courses.forEach(course => {
+                    const isSU = course.gradingType === 'SU';
+                    const val = isSU ? (semData.suStatus[course.id] || 'S') : (semData.grades[course.id] || 'A');
+                    if (isSU ? val === 'U' : val === 'F') { hasFailAcrossTerms = true; failCourses.push(`${sem} ${course.code} (${val})`); }
+                    if (!isSU) { credits += course.credits; points += course.credits * (GRADE_POINTS[val] ?? 0); }
+                });
+                totalCredits += credits; totalPoints += points;
+                return { semester: sem, courseCount: courses.length, credits, gpa: credits > 0 ? points / credits : 0 };
+            });
+
+            const gpax = totalCredits > 0 ? totalPoints / totalCredits : 0;
+            const c = currentSemData.honorsCriteria || {};
+            const baseEligible = !hasFailAcrossTerms && Boolean(c.withinPlan) && Boolean(c.noLeavePenalty) && Boolean(c.noDiscipline);
+
             let level = 'none', shortLabel = 'ยังไม่เข้าเกณฑ์เกียรตินิยม', bannerText = 'ยังไม่เข้าเกณฑ์ปริญญาเกียรตินิยม';
-            if (hasFailGrade) bannerText = 'พบรายวิชาที่ได้ F หรือ U — ไม่เข้าเกณฑ์ปริญญาเกียรตินิยมตามข้อ 27.1.2';
+            if (hasFailAcrossTerms) bannerText = `พบ F/U ข้ามเทอม (${failCourses.join(', ')}) — ไม่เข้าเกณฑ์เกียรตินิยมตามข้อ 27.1.2`;
             else if (!baseEligible) bannerText = 'เงื่อนไขพื้นฐานข้อ 27.1.1 / 27.1.3 / 27.1.4 ยังไม่ครบถ้วน';
-            else if (gpax >= 3.75 && Boolean(c.topCohort) && Boolean(c.transferQualified)) { level = 'gold'; shortLabel = 'เกียรตินิยมอันดับหนึ่งเหรียญทอง (27.2.1)'; bannerText = `เข้าเกณฑ์เบื้องต้น: เกียรตินิยมอันดับหนึ่งเหรียญทอง (GPAX ${gpax.toFixed(2)})`; }
-            else if (gpax >= 3.50 && Boolean(c.transferQualified)) { level = 'first'; shortLabel = 'เกียรตินิยมอันดับหนึ่ง (27.2.2)'; bannerText = `เข้าเกณฑ์เบื้องต้น: เกียรตินิยมอันดับหนึ่ง (GPAX ${gpax.toFixed(2)})`; }
-            else if (gpax >= 3.25 && Boolean(c.transferQualified)) { level = 'second'; shortLabel = 'เกียรตินิยมอันดับสอง (27.2.3)'; bannerText = `เข้าเกณฑ์เบื้องต้น: เกียรตินิยมอันดับสอง (GPAX ${gpax.toFixed(2)})`; }
-            else bannerText = `GPAX ปัจจุบัน ${gpax.toFixed(2)} — ยังไม่ถึงเกณฑ์ขั้นต่ำ 3.25`;
-            return { level, shortLabel, bannerText };
+            else if (gpax >= 3.75 && Boolean(c.topCohort) && Boolean(c.transferQualified)) { level = 'gold'; shortLabel = 'เกียรตินิยมอันดับหนึ่งเหรียญทอง (27.2.1)'; bannerText = `เข้าเกณฑ์เบื้องต้นจบการศึกษา: เกียรตินิยมอันดับหนึ่งเหรียญทอง (GPAX เชื่อมทุกเทอม ${gpax.toFixed(2)})`; }
+            else if (gpax >= 3.50 && Boolean(c.transferQualified)) { level = 'first'; shortLabel = 'เกียรตินิยมอันดับหนึ่ง (27.2.2)'; bannerText = `เข้าเกณฑ์เบื้องต้นจบการศึกษา: เกียรตินิยมอันดับหนึ่ง (GPAX เชื่อมทุกเทอม ${gpax.toFixed(2)})`; }
+            else if (gpax >= 3.25 && Boolean(c.transferQualified)) { level = 'second'; shortLabel = 'เกียรตินิยมอันดับสอง (27.2.3)'; bannerText = `เข้าเกณฑ์เบื้องต้นจบการศึกษา: เกียรตินิยมอันดับสอง (GPAX เชื่อมทุกเทอม ${gpax.toFixed(2)})`; }
+            else { const gapToSecond = Math.max(0, 3.25 - gpax); bannerText = `GPAX เชื่อมทุกเทอม ${gpax.toFixed(2)} (หน่วยกิตรวม ${totalCredits}) — ขาดอีก ${gapToSecond.toFixed(2)} ถึงเกณฑ์เกียรตินิยมอันดับสอง (3.25)`; }
+
+            return { termBreakdown, totalCredits, gpax, hasFailAcrossTerms, honors: { level, shortLabel, bannerText } };
         }
 
         function renderSummaryBanner() {
             const courses = getCoursesForSemester(state.semester);
-            const semData = getCurrentSemesterData();
             let totalSessions = 0, rateSum = 0;
             courses.forEach(c => { const s = computeCourseAttendance(c.id); totalSessions += s.totalRecorded; rateSum += s.rate; });
             const avgRate = courses.length > 0 ? rateSum / courses.length : 0;
-            let semCredits = 0, semPoints = 0;
-            courses.forEach(c => { if (c.gradingType !== 'SU') { semCredits += c.credits; semPoints += c.credits * (GRADE_POINTS[semData.grades[c.id] || 'A'] ?? 0); } });
-            const prevCredits = Number(semData.prevCredits) || 0, prevGpax = Number(semData.prevGpax) || 0;
-            const gpax = (prevCredits + semCredits) > 0 ? ((prevCredits * prevGpax) + semPoints) / (prevCredits + semCredits) : 0;
-            const honors = evaluateHonors(semData, gpax);
+            const linked = computeLinkedAcademicSummary();
             document.getElementById('header-subtitle').textContent = `รหัส 69040597 • คณะเทคโนโลยีการเกษตร • สาขาสัตวศาสตร์ • สจล. • ภาคการศึกษาที่ ${state.semester}`;
             document.getElementById('summary-courses').textContent = `${courses.length} วิชา`;
             document.getElementById('summary-rate').textContent = `${avgRate.toFixed(1)}%`;
             document.getElementById('summary-sessions').textContent = `${totalSessions} / ${courses.length * STANDARD_SESSIONS}`;
-            document.getElementById('summary-gpax').textContent = `${gpax.toFixed(2)} • ${honors.level === 'none' ? 'ปกติ' : 'เกียรตินิยม'}`;
+            document.getElementById('summary-gpax').textContent = `${linked.gpax.toFixed(2)} • ${linked.honors.level === 'none' ? 'ปกติ' : 'เกียรตินิยม'}`;
         }
 
         function renderVerticalSchedule() {
@@ -1000,9 +1270,7 @@
             const grouped = Object.fromEntries(daysOrder.map(d => [d, []]));
             const classify = (course, part) => {
                 const t = `${part.key || ''} ${part.label || ''}`.toLowerCase();
-                return (t.includes('lab') || t.includes('ปฏิบัติ'))
-                    ? { mode: 'lab', text: course.id === 'team-project-1' ? 'ปฏิบัติ (โครงงาน)' : 'ปฏิบัติ' }
-                    : { mode: 'lecture', text: 'บรรยาย' };
+                return (t.includes('lab') || t.includes('ปฏิบัติ')) ? { mode: 'lab', text: course.id === 'team-project-1' ? 'ปฏิบัติ (โครงงาน)' : 'ปฏิบัติ' } : { mode: 'lecture', text: 'บรรยาย' };
             };
             let lectureTotal = 0, labTotal = 0;
             courses.forEach(course => {
@@ -1012,9 +1280,7 @@
                     grouped[daysOrder.includes(part.day) ? part.day : 'ศุกร์'].push({ course, part, sessionType: st });
                 });
             });
-            if (summaryEl) {
-                summaryEl.innerHTML = `<span class="session-type-tag session-type-lecture">รวมคาบบรรยาย ${lectureTotal} คาบ/สัปดาห์</span><span class="session-type-tag session-type-lab">รวมคาบปฏิบัติ ${labTotal} คาบ/สัปดาห์</span>`;
-            }
+            if (summaryEl) summaryEl.innerHTML = `<span class="session-type-tag session-type-lecture">รวมคาบบรรยาย ${lectureTotal} คาบ/สัปดาห์</span><span class="session-type-tag session-type-lab">รวมคาบปฏิบัติ ${labTotal} คาบ/สัปดาห์</span>`;
             container.innerHTML = daysOrder.map(day => {
                 const slots = grouped[day] || [];
                 const slotsHtml = slots.length ? slots.map(({ course, part, sessionType }) => `
@@ -1025,8 +1291,7 @@
                             <span class="part-chip">${part.room || course.room}</span>
                             <button type="button" class="session-type-tag session-type-${sessionType.mode}" style="cursor:pointer;" onclick="openDetailModal('${course.id}')">${sessionType.text}</button>
                         </div>
-                    </div>
-                `).join('') : `<div class="schedule-slot" style="color:#64748b;">ไม่มีตารางเรียน</div>`;
+                    </div>`).join('') : `<div class="schedule-slot" style="color:#64748b;">ไม่มีตารางเรียน</div>`;
                 return `<div class="schedule-day-group"><div class="schedule-day-label">วัน${day}</div><div class="schedule-slots">${slotsHtml}</div></div>`;
             }).join('');
         }
@@ -1035,6 +1300,7 @@
             const courses = getCoursesForSemester(state.semester);
             const semData = getCurrentSemesterData();
             const listEl = document.getElementById('gpa-courses-list');
+            const breakdownEl = document.getElementById('cross-term-breakdown');
             document.getElementById('prev-credits').value = semData.prevCredits || 0;
             document.getElementById('prev-gpax').value = semData.prevGpax || 0;
             let semCredits = 0, semPoints = 0;
@@ -1052,20 +1318,75 @@
                 }).join('');
             }
             const gpaSem = semCredits > 0 ? semPoints / semCredits : 0;
-            const prevCredits = Number(semData.prevCredits) || 0, prevGpax = Number(semData.prevGpax) || 0;
-            const gpax = (prevCredits + semCredits) > 0 ? ((prevCredits * prevGpax) + semPoints) / (prevCredits + semCredits) : 0;
-            const honors = evaluateHonors(semData, gpax);
+            const linked = computeLinkedAcademicSummary();
+            if (breakdownEl) {
+                breakdownEl.innerHTML = [
+                    ...linked.termBreakdown.filter(t => t.courseCount > 0 || t.semester === state.semester || ['1/2569', '2/2569', '3/2569'].includes(t.semester)).map(t => `
+                        <div class="term-chip-box ${t.semester === state.semester ? 'is-current' : ''}">
+                            <div class="term-chip-title">ภาค ${t.semester} • GPA ${t.gpa.toFixed(2)}</div>
+                            <div class="term-chip-meta">${t.courseCount} วิชา • ${t.credits} นก. GPA</div>
+                        </div>`),
+                    `<div class="term-chip-box"><div class="term-chip-title">รวมทุกเทอม • ${linked.totalCredits} นก.</div><div class="term-chip-meta">GPAX เชื่อมโยง ${linked.gpax.toFixed(2)}</div></div>`
+                ].join('');
+            }
             document.getElementById('gpa-semester').textContent = gpaSem.toFixed(2);
-            document.getElementById('gpax-overall').textContent = gpax.toFixed(2);
-            document.getElementById('honors-badge').textContent = `สถานะ: ${honors.shortLabel}`;
-            document.getElementById('honors-level-pill').textContent = honors.shortLabel;
-            document.getElementById('honors-status-banner').textContent = honors.bannerText;
+            document.getElementById('gpax-overall').textContent = linked.gpax.toFixed(2);
+            document.getElementById('honors-badge').textContent = `สถานะ: ${linked.honors.shortLabel}`;
+            document.getElementById('honors-level-pill').textContent = linked.honors.shortLabel;
+            document.getElementById('honors-status-banner').textContent = linked.honors.bannerText;
             const hc = semData.honorsCriteria || {};
-            ['withinPlan', 'noLeavePenalty', 'noDiscipline', 'topCohort', 'transferQualified', 'exemptionNote'].forEach(k => {
-                const elId = 'honors-' + k.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
-                const el = document.getElementById(elId);
-                if (el) el.checked = Boolean(hc[k]);
-            });
+            document.getElementById('honors-within-plan').checked = Boolean(hc.withinPlan);
+            document.getElementById('honors-no-leave-penalty').checked = Boolean(hc.noLeavePenalty);
+            document.getElementById('honors-no-discipline').checked = Boolean(hc.noDiscipline);
+            document.getElementById('honors-top-cohort').checked = Boolean(hc.topCohort);
+            document.getElementById('honors-transfer-qualified').checked = Boolean(hc.transferQualified);
+            document.getElementById('honors-exemption-note').checked = Boolean(hc.exemptionNote);
+            renderFourYearPlanSection(linked);
+        }
+
+        function renderFourYearPlanSection(linkedSummary) {
+            const grid = document.getElementById('plan-years-grid');
+            if (!grid) return;
+            const linked = linkedSummary || computeLinkedAcademicSummary();
+            let plannedCredits = 0;
+            grid.innerHTML = FOUR_YEAR_PLAN.map(yearBlock => {
+                const yearCredits = yearBlock.terms.reduce((s, t) => {
+                    const customCredits = (customCoursesBySemester[t.term] || []).reduce((cs, c) => cs + (Number(c.credits) || 0), 0);
+                    return s + (Number(t.credits) || 0) + customCredits;
+                }, 0);
+                plannedCredits += yearCredits;
+                return `
+                    <div class="card" style="background:var(--surface-muted);">
+                        <div class="course-header">
+                            <h3 style="margin:0;font-size:0.95rem;font-weight:800;">${yearBlock.yearLabel}</h3>
+                            <span class="theme-pill">รวม ${yearCredits} หน่วยกิต</span>
+                        </div>
+                        <div class="cross-term-summary" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+                            ${yearBlock.terms.map(t => {
+                                const isActiveTerm = SEMESTER_ORDER.includes(t.term);
+                                const customInTerm = customCoursesBySemester[t.term] || [];
+                                const baseCourses = Array.isArray(t.courses) ? t.courses : [];
+                                const customCreditsSum = customInTerm.reduce((s, c) => s + (Number(c.credits) || 0), 0);
+                                const courseChips = (baseCourses.length || customInTerm.length)
+                                    ? `<div class="course-schedule-note">
+                                        ${baseCourses.map(c => `<span class="part-chip">${c.code} ${c.name} (${c.credits} นก. • ${c.type})</span>`).join('')}
+                                        ${customInTerm.map(c => `<span class="part-chip" style="border-color:#93c5fd;background:#eff6ff;color:#1d4ed8;">${c.code} ${c.name} (${c.credits} นก. • เพิ่มเอง) <button type="button" style="border:none;background:none;color:#b91c1c;font-weight:800;cursor:pointer;padding:0 2px;" onclick="removeCustomCourse('${t.term}', '${c.id}')">×</button></span>`).join('')}
+                                      </div>`
+                                    : `<div class="term-chip-meta">${t.note || 'รออัปเดตรายวิชาตามแผน'}</div>`;
+                                return `
+                                    <div class="term-chip-box ${t.term === state.semester ? 'is-current' : ''}">
+                                        <div class="term-chip-title">ภาค ${t.term} • ${t.credits + customCreditsSum} หน่วยกิต</div>
+                                        ${courseChips}
+                                        ${isActiveTerm ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"><button type="button" class="btn btn-sm" onclick="changeSemester('${t.term}'); switchPage('attendance');">เปิดเช็กชื่อภาคนี้</button><button type="button" class="btn btn-sm" onclick="openAddCourseModal('${t.term}')">+ เพิ่มวิชา</button></div>` : ''}
+                                    </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+            }).join('');
+            const totalEl = document.getElementById('plan-total-credits');
+            const gpaxEl = document.getElementById('plan-linked-gpax');
+            if (totalEl) totalEl.textContent = `${plannedCredits} นก.`;
+            if (gpaxEl) gpaxEl.textContent = linked.gpax.toFixed(2);
         }
 
         function updateCourseGrade(courseId, value) {
@@ -1075,14 +1396,21 @@
             if (course.gradingType === 'SU') semData.suStatus[courseId] = value;
             semData.grades[courseId] = value;
             saveState(); renderGpaSection(); renderSummaryBanner();
-            showToast(`อัปเดตเกรด ${course.name} เป็น ${value}`);
+            showToast(`อัปเดตเกรด ${course.name} เป็น ${value} (เชื่อม GPAX ทุกเทอมแล้ว)`);
         }
 
-        function updatePrevCredits(val) { getCurrentSemesterData().prevCredits = Math.max(0, Number(val) || 0); saveState(); renderGpaSection(); renderSummaryBanner(); }
-        function updatePrevGpax(val) { getCurrentSemesterData().prevGpax = Math.min(4, Math.max(0, Number(val) || 0)); saveState(); renderGpaSection(); renderSummaryBanner(); }
+        function syncBaseGpaAcrossSemesters(field, value) {
+            SEMESTER_ORDER.forEach(sem => {
+                if (!state.semesters[sem]) state.semesters[sem] = createDefaultSemesterData(sem);
+                state.semesters[sem][field] = value;
+            });
+        }
+
+        function updatePrevCredits(val) { syncBaseGpaAcrossSemesters('prevCredits', Math.max(0, Number(val) || 0)); saveState(); renderGpaSection(); renderSummaryBanner(); }
+        function updatePrevGpax(val) { syncBaseGpaAcrossSemesters('prevGpax', Math.min(4, Math.max(0, Number(val) || 0))); saveState(); renderGpaSection(); renderSummaryBanner(); }
+
         function updateHonorsCriteria() {
-            const semData = getCurrentSemesterData();
-            semData.honorsCriteria = {
+            const criteria = {
                 withinPlan: document.getElementById('honors-within-plan').checked,
                 noLeavePenalty: document.getElementById('honors-no-leave-penalty').checked,
                 noDiscipline: document.getElementById('honors-no-discipline').checked,
@@ -1090,6 +1418,10 @@
                 transferQualified: document.getElementById('honors-transfer-qualified').checked,
                 exemptionNote: document.getElementById('honors-exemption-note').checked
             };
+            SEMESTER_ORDER.forEach(sem => {
+                if (!state.semesters[sem]) state.semesters[sem] = createDefaultSemesterData(sem);
+                state.semesters[sem].honorsCriteria = { ...criteria };
+            });
             saveState(); renderGpaSection(); renderSummaryBanner();
         }
 
@@ -1097,7 +1429,7 @@
             const courses = getCoursesForSemester(state.semester);
             const courseSelect = document.getElementById('quick-course');
             if (!courses.length) {
-                courseSelect.innerHTML = `<option value="">ไม่มีรายวิชาในภาคนี้</option>`;
+                courseSelect.innerHTML = `<option value="">ไม่มีรายวิชาในภาคนี้ (กด + เพิ่มวิชา)</option>`;
                 document.getElementById('quick-part').innerHTML = `<option value="">-</option>`;
                 return;
             }
@@ -1137,7 +1469,7 @@
             const courses = getCoursesForSemester(state.semester);
             const container = document.getElementById('course-cards-container');
             if (!courses.length) {
-                container.innerHTML = `<div class="card" style="color:var(--text-muted);">ยังไม่มีรายวิชาในภาคการศึกษา ${state.semester}</div>`;
+                container.innerHTML = `<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;color:var(--text-muted);"><span>ยังไม่มีรายวิชาในภาคการศึกษา ${state.semester}</span><button type="button" class="btn btn-sm btn-primary" onclick="openAddCourseModal('${state.semester}')">+ เพิ่มรายวิชาในภาคนี้</button></div>`;
                 return;
             }
             const selectedDate = document.getElementById('quick-date').value || getLocalDateString();
@@ -1146,9 +1478,7 @@
                 const stats = computeCourseAttendance(course.id);
                 const quota = getAbsenceQuotaWarning(course, stats.absentCount);
                 const logs = semData.logs[course.id] || [];
-                const hasLecture = course.parts.some(p => p.key === 'lecture');
-                const hasLab = course.parts.some(p => p.key === 'lab');
-                const supportsPartToggle = hasLecture && hasLab;
+                const supportsPartToggle = course.parts.some(p => p.key === 'lecture') && course.parts.some(p => p.key === 'lab');
                 const activePartKey = getCourseActivePartKey(course);
                 const activePartObj = course.parts.find(p => p.key === activePartKey) || course.parts[0];
                 const activeEntry = logs.find(l => l.date === selectedDate && l.part === activePartKey) || logs.find(l => l.date === selectedDate) || null;
@@ -1158,15 +1488,10 @@
                     <div class="course-part-switch" role="group" aria-label="เลือกคาบของ ${course.name}">
                         <button type="button" class="part-switch-btn ${activePartKey === 'lecture' ? 'is-active' : ''}" onclick="setCourseActivePart('${course.id}', 'lecture')">บรรยาย</button>
                         <button type="button" class="part-switch-btn ${activePartKey === 'lab' ? 'is-active' : ''}" onclick="setCourseActivePart('${course.id}', 'lab')">ปฏิบัติ</button>
-                    </div>
-                ` : '';
+                    </div>` : '';
 
                 const quickButtons = [
-                    { key: 'absent', label: 'ขาด' },
-                    { key: 'leave', label: 'ลา' },
-                    { key: 'present', label: 'มา' },
-                    { key: 'late', label: 'สาย' },
-                    { key: 'holiday', label: 'วันหยุด' }
+                    { key: 'absent', label: 'ขาด' }, { key: 'leave', label: 'ลา' }, { key: 'present', label: 'มา' }, { key: 'late', label: 'สาย' }, { key: 'holiday', label: 'วันหยุด' }
                 ].map(btn => `<button type="button" class="btn btn-sm quick-status-btn ${activeStatus === btn.key ? `active-${btn.key}` : ''}" onclick="quickCheckCourse('${course.id}', '${btn.key}')">${btn.label}</button>`).join('');
 
                 return `
@@ -1202,6 +1527,7 @@
                                 <span class="stat-pill stat-hours">รวม ${stats.totalHours} ชม.</span>
                             </div>
                             <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                ${course.isCustom ? `<button type="button" class="btn btn-sm btn-danger-soft" onclick="removeCustomCourse('${state.semester}', '${course.id}')">ลบวิชา</button>` : ''}
                                 <button type="button" class="btn btn-sm" onclick="openDetailModal('${course.id}')">ย้อนหลัง / ประวัติ</button>
                                 <button type="button" class="btn btn-sm btn-primary" onclick="openEditLogModal('${course.id}', null)">แก้ไขเพิ่มเติม</button>
                             </div>
@@ -1424,12 +1750,12 @@
             if (lines.length < 2) return null;
             const rev = { 'เข้าเรียน': 'present', 'สาย': 'late', 'ขาด': 'absent', 'ลา': 'leave', 'วันหยุด': 'holiday', present: 'present', late: 'late', absent: 'absent', leave: 'leave', holiday: 'holiday' };
             const imported = {};
-            const allCourses = Object.values(COURSES_BY_SEMESTER).flat();
+            const allCourses = SEMESTER_ORDER.flatMap(s => getCoursesForSemester(s));
             for (let i = 1; i < lines.length; i++) {
                 const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"')) || [];
                 if (cols.length < 7) continue;
                 const [sem, code, name, partLabel, date, hours, statusText, note = ''] = cols;
-                const semKey = ['2/2569', '1/2569', '3/2569'].includes(sem) ? sem : state.semester;
+                const semKey = SEMESTER_ORDER.includes(sem) ? sem : state.semester;
                 const course = allCourses.find(c => c.code === code || c.name === name);
                 if (!course) continue;
                 const partObj = course.parts.find(p => p.label === partLabel || p.key === partLabel) || course.parts[0];
@@ -1441,7 +1767,7 @@
         }
 
         function mergeSnapshotsSafe(incomingTarget) {
-            ['2/2569', '1/2569', '3/2569'].forEach(sem => {
+            SEMESTER_ORDER.forEach(sem => {
                 const cur = state.semesters[sem] || createDefaultSemesterData(sem);
                 const inc = incomingTarget.semesters && incomingTarget.semesters[sem];
                 if (!inc) return;
@@ -1477,11 +1803,11 @@
             document.getElementById('snap-checksum').textContent = computeChecksum(state);
             document.getElementById('snap-schema-status').textContent = validateSnapshotSchema(state).valid ? 'สมบูรณ์' : 'ผิดปกติ';
             document.getElementById('snap-backup-time').textContent = backup ? new Date(backup.createdAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : 'ยังไม่มี';
-            document.getElementById('snapshot-json-preview').value = JSON.stringify({ app: 'เช็คเวลาเรียนของ thanyarak', semester: state.semester, checksum: computeChecksum(state), fxEnabled: state.fxEnabled, semesters: state.semesters }, null, 2);
+            document.getElementById('snapshot-json-preview').value = JSON.stringify({ app: 'เช็คเวลาเรียนของ thanyarak', semester: state.semester, checksum: computeChecksum(state), fxEnabled: state.fxEnabled, customCoursesBySemester, semesters: state.semesters }, null, 2);
         }
 
         function exportJsonBackup() {
-            const blob = new Blob([JSON.stringify({ app: 'เช็คเวลาเรียนของ thanyarak', exportedAt: new Date().toISOString(), checksum: computeChecksum(state), snapshot: state }, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const blob = new Blob([JSON.stringify({ app: 'เช็คเวลาเรียนของ thanyarak', exportedAt: new Date().toISOString(), checksum: computeChecksum(state), customCoursesBySemester, snapshot: state }, null, 2)], { type: 'application/json;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = `thanyarak-backup-${state.semester.replace('/', '-')}.json`; a.click(); URL.revokeObjectURL(url);
             showToast('ส่งออกไฟล์ JSON Backup เรียบร้อย');
@@ -1521,8 +1847,8 @@
             if (!res.valid || !res.target) { showToast('ข้อมูลยังไม่ผ่านการตรวจสอบ Schema'); return; }
             createAutoBackup('สำรองก่อนนำเข้า');
             if (document.getElementById('import-merge-mode').value === 'replace-after-backup') {
-                const def = { '2/2569': createDefaultSemesterData('2/2569'), '1/2569': createDefaultSemesterData('1/2569'), '3/2569': createDefaultSemesterData('3/2569') };
-                ['2/2569', '1/2569', '3/2569'].forEach(sem => { if (res.target.semesters[sem]) def[sem] = { ...createDefaultSemesterData(sem), ...res.target.semesters[sem] }; });
+                const def = Object.fromEntries(SEMESTER_ORDER.map(s => [s, createDefaultSemesterData(s)]));
+                SEMESTER_ORDER.forEach(sem => { if (res.target.semesters[sem]) def[sem] = { ...createDefaultSemesterData(sem), ...res.target.semesters[sem] }; });
                 state.semesters = def;
             } else mergeSnapshotsSafe(res.target);
             saveState(); renderAll(); renderSnapshotPanel();
@@ -1677,18 +2003,12 @@
         }
 
         function drawStar(ctx, x, y, spikes, outerR, innerR, color) {
-            let rot = Math.PI / 2 * 3;
-            const step = Math.PI / spikes;
+            let rot = Math.PI / 2 * 3; const step = Math.PI / spikes;
             ctx.beginPath(); ctx.moveTo(x, y - outerR);
-            for (let i = 0; i < spikes; i++) {
-                ctx.lineTo(x + Math.cos(rot) * outerR, y + Math.sin(rot) * outerR); rot += step;
-                ctx.lineTo(x + Math.cos(rot) * innerR, y + Math.sin(rot) * innerR); rot += step;
-            }
+            for (let i = 0; i < spikes; i++) { ctx.lineTo(x + Math.cos(rot) * outerR, y + Math.sin(rot) * outerR); rot += step; ctx.lineTo(x + Math.cos(rot) * innerR, y + Math.sin(rot) * innerR); rot += step; }
             ctx.closePath(); ctx.fillStyle = color; ctx.fill();
         }
-
         function dirOffset(lx) { return lx < 0 ? -2 : 2; }
-
         function drawReindeer(ctx, x, y, scale, tilt) {
             ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(scale, scale);
             ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
@@ -1702,7 +2022,6 @@
             ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(20, -4, 3.2, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
         }
-
         function drawBat(ctx, x, y, scale, wingPhase) {
             ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
             const flap = Math.sin(wingPhase) * 10;
@@ -1713,7 +2032,6 @@
             ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(-3, -1, 1.3, 0, Math.PI * 2); ctx.arc(3, -1, 1.3, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
         }
-
         function drawKrathong(ctx, x, y, scale, bob) {
             ctx.save(); ctx.translate(x, y + bob); ctx.scale(scale, scale);
             ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.ellipse(0, 7, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
@@ -1722,7 +2040,6 @@
             ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(0, -19); ctx.quadraticCurveTo(6, -11, 0, -8); ctx.quadraticCurveTo(-6, -11, 0, -19); ctx.fill();
             ctx.restore();
         }
-
         function drawWaterBowl(ctx, x, y, scale, tilt) {
             ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(scale, scale);
             ctx.fillStyle = '#06b6d4'; ctx.strokeStyle = '#0e7490'; ctx.lineWidth = 1.8;
@@ -1764,15 +2081,9 @@
                         stars.forEach(s => { s.y += s.vy; if (s.y > h + 20) { s.y = 36; s.x = Math.random() * w; } ctx.globalAlpha = 0.55 + 0.45 * Math.sin(time * 0.004 + s.phase); drawStar(ctx, s.x, s.y, 5, s.outerR, s.outerR * 0.45, '#facc15'); });
                         reindeers.forEach(r => { r.x += r.vx; if (r.x > w + 90) { r.x = -90; r.y = 75 + Math.random() * Math.max(120, h * 0.4); } ctx.globalAlpha = 0.9; drawReindeer(ctx, r.x, r.y + Math.sin(time * 0.003 + r.phase) * 10, r.scale, Math.sin(time * 0.003 + r.phase) * 0.08); });
                     }
-                    if (mode === 'songkran') {
-                        bowls.forEach(b => { b.x += b.vx; if (b.x > w + 80) { b.x = -80; b.y = 110 + Math.random() * Math.max(140, h * 0.55); } ctx.globalAlpha = 0.92; drawWaterBowl(ctx, b.x, b.y + Math.sin(time * 0.003 + b.phase) * 10, b.scale, Math.sin(time * 0.004 + b.phase) * 0.14); });
-                    }
-                    if (mode === 'halloween') {
-                        bats.forEach(b => { b.x += b.vx; if (b.x < -80) { b.x = w + 80; b.y = 65 + Math.random() * Math.max(140, h * 0.45); } ctx.globalAlpha = 0.88; drawBat(ctx, b.x, b.y + Math.sin(time * 0.004 + b.phase) * 14, b.scale, time * 0.015 + b.phase); });
-                    }
-                    if (mode === 'loykrathong') {
-                        krathongs.forEach(k => { k.x += k.vx; if (k.x > w + 80) { k.x = -80; } ctx.globalAlpha = 0.92; drawKrathong(ctx, k.x, k.y, k.scale, Math.sin(time * 0.0025 + k.phase) * 6); });
-                    }
+                    if (mode === 'songkran') bowls.forEach(b => { b.x += b.vx; if (b.x > w + 80) { b.x = -80; b.y = 110 + Math.random() * Math.max(140, h * 0.55); } ctx.globalAlpha = 0.92; drawWaterBowl(ctx, b.x, b.y + Math.sin(time * 0.003 + b.phase) * 10, b.scale, Math.sin(time * 0.004 + b.phase) * 0.14); });
+                    if (mode === 'halloween') bats.forEach(b => { b.x += b.vx; if (b.x < -80) { b.x = w + 80; b.y = 65 + Math.random() * Math.max(140, h * 0.45); } ctx.globalAlpha = 0.88; drawBat(ctx, b.x, b.y + Math.sin(time * 0.004 + b.phase) * 14, b.scale, time * 0.015 + b.phase); });
+                    if (mode === 'loykrathong') krathongs.forEach(k => { k.x += k.vx; if (k.x > w + 80) { k.x = -80; } ctx.globalAlpha = 0.92; drawKrathong(ctx, k.x, k.y, k.scale, Math.sin(time * 0.0025 + k.phase) * 6); });
                     ctx.globalAlpha = 1;
                 }
                 requestAnimationFrame(frame);
@@ -1782,7 +2093,7 @@
 
         function renderAll() {
             document.getElementById('semester-select').value = state.semester;
-            populateQuickSelectors(); renderCourseCards(); renderVerticalSchedule(); renderGpaSection(); renderSummaryBanner(); applyThemeAndEffects();
+            populateQuickSelectors(); renderCourseCards(); renderVerticalSchedule(); renderGpaSection(); renderFourYearPlanSection(); renderSummaryBanner(); applyThemeAndEffects();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1790,7 +2101,7 @@
             quickDate.value = getLocalDateString();
             quickDate.addEventListener('change', renderCourseCards);
             document.addEventListener('keydown', e => {
-                if (e.key === 'Escape') { closeDetailModal(); closeEditLogModal(); closeConfirmClearModal(); closeSyncAiModal(); }
+                if (e.key === 'Escape') { closeDetailModal(); closeEditLogModal(); closeConfirmClearModal(); closeSyncAiModal(); closeAddCourseModal(); }
             });
             switchPage(state.page); renderAll(); initEffectsCanvas();
         });
