@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เช็คเวลาเรียนของ thanyarak — ภาคการศึกษาที่ 2/2569</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-sans: 'JetBrains Mono', 'Noto Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --bg-page: #f8fafc;
+            --text-page: #0f172a;
+            --text-muted: #475569;
+            --surface: #ffffff;
+            --surface-muted: #f1f5f9;
+            --border-color: #e2e8f0;
+            --accent: #0f172a;
+            --accent-hover: #1e293b;
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+
+            --table-bg: #ffffff;
+            --table-border: #e2e8f0;
+            --table-header-bg: #f8fafc;
+            --slot-bg: #ffffff;
+            --tracker-card-bg: #ffffff;
+            --tracker-border: #e2e8f0;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-page);
+            overflow-x: hidden;
+            line-height: 1.55;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        button, input, select, textarea { font-family: inherit; }
+        .hidden { display: none !important; }
+
+        .container { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 16px; }
+
+        .site-header {
+            position: sticky; top: 0; z-index: 45;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-inner { padding: 14px 0; display: flex; flex-direction: column; gap: 12px; }
+        .header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .site-title { margin: 0; font-size: clamp(1.1rem, 2.4vw, 1.35rem); font-weight: 800; letter-spacing: -0.02em; }
+        .site-subtitle { margin: 4px 0 0; font-size: 0.75rem; color: var(--text-muted); }
+
+        .theme-pill {
+            font-size: 0.7rem; font-weight: 700; padding: 3px 10px;
+            border-radius: 999px; border: 1px solid var(--border-color);
+            background: var(--surface-muted); color: var(--text-page);
+        }
+
+        .header-controls, .nav-tabs, .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .nav-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);
+        }
+
+        .main-content { position: relative; z-index: 10; padding: 22px 0 48px; display: flex; flex-direction: column; gap: 20px; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 9px 14px; border-radius: var(--radius-md);
+            border: 1px solid var(--border-color); background: var(--surface); color: var(--text-page);
+            font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+            min-height: 38px;
+        }
+        .btn:hover:not(:disabled) { background: var(--surface-muted); }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+        .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+        .btn-sm { padding: 6px 11px; font-size: 0.74rem; min-height: 32px; }
+        .btn-present { background: #059669; border-color: #059669; color: #ffffff; }
+        .btn-late { background: #d97706; border-color: #d97706; color: #ffffff; }
+        .btn-absent { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+        .btn-leave { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+        .btn-danger-soft { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+        .btn-danger-soft:hover { background: #fee2e2; }
+
+        .course-quick-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px; margin-top: 12px; padding: 10px 12px;
+            border-radius: var(--radius-lg); background: #f8fafc; border: 1px solid #e2e8f0;
+        }
+        .course-quick-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700; color: #334155; }
+        .course-quick-badge { padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; }
+        .course-quick-badge.is-absent { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .course-quick-badge.is-leave { background: #f0f9ff; border-color: #7dd3fc; color: #075985; }
+        .course-quick-badge.is-present { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+        .course-quick-badge.is-late { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+
+        .course-quick-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+        @media (min-width: 640px) { .course-quick-actions { width: auto; display: flex; flex-wrap: wrap; } }
+        .quick-status-btn { min-width: 58px; background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+        .quick-status-btn.active-absent { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+        .quick-status-btn.active-leave { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+        .quick-status-btn.active-present { background: #059669; border-color: #059669; color: #ffffff; }
+        .quick-status-btn.active-late { background: #d97706; border-color: #d97706; color: #ffffff; }
+
+        .input, .select {
+            padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid #cbd5e1;
+            background: #ffffff; color: #0f172a; font-size: 0.8rem; font-weight: 600; min-height: 38px;
+        }
+
+        .card {
+            background: var(--surface); border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl); padding: 18px 20px;
+            box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        @media (min-width: 640px) { .summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .summary-box { padding: 12px 14px; border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border-color); }
+        .summary-label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+        .summary-value { margin-top: 4px; font-size: 1.2rem; font-weight: 800; color: var(--text-page); }
+
+        .quick-check-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+        @media (min-width: 768px) { .quick-check-grid { grid-template-columns: 1.2fr 1.3fr auto; } }
+        .status-btn-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+        .status-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+        .course-stack { display: flex; flex-direction: column; gap: 12px; }
+        .course-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .course-meta { font-size: 0.7rem; font-weight: 700; color: #64748b; }
+        .course-title { margin: 3px 0 0; font-size: 1rem; font-weight: 800; color: #0f172a; }
+        .course-schedule-note { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; color: #475569; }
+        .part-chip { padding: 2px 9px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-weight: 600; }
+
+        .progress-track { width: 100%; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 12px 0; }
+        .progress-fill { height: 100%; background: #059669; border-radius: 999px; transition: width 0.25s ease; }
+
+        .quota-alert { margin-bottom: 10px; padding: 9px 12px; border-radius: var(--radius-md); background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.75rem; font-weight: 700; }
+        .course-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .stats-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; }
+        .stat-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 8px; border: 1px solid transparent; }
+        .stat-present { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+        .stat-late { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+        .stat-absent { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .stat-leave { background: #f0f9ff; border-color: #bae6fd; color: #075985; }
+        .stat-hours { background: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+
+        .schedule-days { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+        .schedule-day-group { padding: 12px 14px; border-radius: var(--radius-lg); border: 1px solid var(--table-border); background: var(--table-header-bg); }
+        .schedule-day-label { font-size: 0.78rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; padding-left: 8px; border-left: 3px solid #0f172a; }
+        .schedule-slots { display: flex; flex-direction: column; gap: 6px; }
+        .schedule-slot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: var(--radius-md); background: var(--slot-bg); border: 1px solid var(--table-border); font-size: 0.76rem; }
+        .session-type-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; border: 1px solid transparent; }
+        .session-type-lecture { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+        .session-type-lab { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+        .schedule-summary-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+        .gpa-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .gpa-badges { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.75rem; font-weight: 700; }
+        .gpa-badge { padding: 6px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--surface-muted); }
+        .prev-gpa-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 14px; margin: 14px 0; border-radius: var(--radius-lg); background: var(--surface-muted); border: 1px solid var(--border-color); }
+        @media (min-width: 640px) { .prev-gpa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .gpa-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); background: var(--surface); }
+
+        .honors-panel { margin-top: 18px; padding: 16px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); background: var(--surface-muted); display: flex; flex-direction: column; gap: 12px; }
+        .honors-status-banner { padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.8rem; font-weight: 700; }
+        .honors-checklist-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        @media (min-width: 640px) { .honors-checklist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .check-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border-color); font-size: 0.74rem; cursor: pointer; }
+        .check-item input { margin-top: 2px; flex-shrink: 0; }
+        .honors-rules-list { margin: 0; padding-left: 18px; font-size: 0.74rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
+
+        /* ธีมและแถบประดับคงที่ */
+        .theme-decor-christmas, .theme-decor-songkran, .theme-decor-halloween, .theme-decor-loykrathong {
+            display: none; justify-content: space-around; align-items: flex-start; padding: 0 12px; height: 28px;
+            position: relative; z-index: 50; overflow: hidden;
+        }
+        .theme-decor-christmas { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); border-bottom: 1px solid #e2e8f0; }
+        .bulb { width: 8px; height: 12px; border-radius: 999px; margin-top: 6px; }
+        .bulb:nth-child(4n+1) { background: #dc2626; } .bulb:nth-child(4n+2) { background: #16a34a; }
+        .bulb:nth-child(4n+3) { background: #eab308; } .bulb:nth-child(4n+4) { background: #0284c7; }
+        body.theme-christmas { --bg-page: #f4f8f6; }
+        body.theme-christmas .theme-decor-christmas { display: flex; }
+
+        .theme-decor-songkran { background: linear-gradient(180deg, #f7fcff 0%, #eaf6fb 100%); border-bottom: 1px solid #b8dceb; height: 30px; }
+        .songkran-flag { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 15px solid #0e7490; margin-top: 5px; }
+        .songkran-flag:nth-child(4n+2) { border-top-color: #f97316; } .songkran-flag:nth-child(4n+3) { border-top-color: #eab308; } .songkran-flag:nth-child(4n+4) { border-top-color: #06b6d4; }
+        body.theme-songkran { --bg-page: #eaf6fb; --text-page: #0f293a; --accent: #0e7490; --accent-hover: #0369a1; }
+        body.theme-songkran .theme-decor-songkran { display: flex; }
+
+        body.theme-vintage { --bg-page: #f4efe6; --text-page: #3b2d23; --text-muted: #6b5647; --surface: #fbf8f2; --surface-muted: #efe5d5; --border-color: #d6c7b2; --accent: #8c4a27; --accent-hover: #6e2c2e; }
+
+        .theme-decor-halloween { background: linear-gradient(180deg, #fffaf5 0%, #f7f2fb 100%); border-bottom: 1px solid #e2d5ec; height: 30px; }
+        .halloween-pennant { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 15px solid #ea580c; margin-top: 5px; }
+        .halloween-pennant:nth-child(3n+2) { border-top-color: #6b21a8; } .halloween-pennant:nth-child(3n+3) { border-top-color: #334155; }
+        body.theme-halloween { --bg-page: #f7f3fa; --text-page: #2b1d38; --text-muted: #5c496e; --surface: #fdfbfe; --surface-muted: #efe7f5; --border-color: #d8c7e6; --accent: #c2410c; --accent-hover: #9a3412; }
+        body.theme-halloween .theme-decor-halloween { display: flex; }
+
+        .theme-decor-loykrathong { background: linear-gradient(180deg, #f3f7fc 0%, #e7eef8 100%); border-bottom: 1px solid #bfd0e6; height: 30px; }
+        .loykrathong-lantern { width: 12px; height: 14px; border-radius: 999px; margin-top: 5px; background: radial-gradient(circle at 35% 30%, #fef9c3 0%, #f59e0b 65%, #b45309 100%); }
+        body.theme-loykrathong { --bg-page: #eef4fa; --text-page: #172842; --text-muted: #4b6182; --surface: #fbfdff; --surface-muted: #e5eef8; --border-color: #c6d6ea; --accent: #1d4ed8; --accent-hover: #1e40af; }
+        body.theme-loykrathong .theme-decor-loykrathong { display: flex; }
+
+        .attendance-lock, .attendance-lock .card, #weekly-schedule-section, #weekly-schedule-section .schedule-day-group, #weekly-schedule-section .schedule-slot {
+            background-color: var(--table-bg) !important; border-color: var(--table-border) !important; color: #0f172a !important;
+        }
+        #weekly-schedule-section .schedule-day-group { background-color: var(--table-header-bg) !important; }
+        #weekly-schedule-section .schedule-slot { background-color: var(--slot-bg) !important; }
+
+        #fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
+
+        .modal-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-panel { width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; background: var(--surface); color: var(--text-page); border: 1px solid var(--border-color); border-radius: var(--radius-xl); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+        .modal-panel.wide { max-width: 820px; }
+        .modal-panel.narrow { max-width: 440px; }
+        .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .modal-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .field-label { display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px; }
+        .textarea { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.74rem; line-height: 1.5; resize: vertical; }
+        .sync-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .sync-box { padding: 12px 14px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); background: var(--surface-muted); display: flex; flex-direction: column; gap: 10px; font-size: 0.76rem; }
+        .code-snippet { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: #0f172a; color: #e2e8f0; font-size: 0.7rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+        .log-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--surface); font-size: 0.76rem; }
+        .toast { position: fixed; right: 20px; bottom: 20px; z-index: 80; padding: 10px 16px; border-radius: var(--radius-md); background: #0f172a; color: #ffffff; font-size: 0.8rem; font-weight: 700; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.35); }
+    </style>
+</head>
+<body class="theme-christmas fx-motion-on">
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <div class="theme-decor-loykrathong" aria-hidden="true">
+        <span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span>
+        <span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span>
+        <span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span><span class="loykrathong-lantern"></span>
+    </div>
+    <div class="theme-decor-halloween" aria-hidden="true">
+        <span class="halloween-pennant"></span><span class="halloween-pennant"></span><span class="halloween-pennant"></span><span class="halloween-pennant"></span>
+        <span class="halloween-pennant"></span><span class="halloween-pennant"></span><span class="halloween-pennant"></span><span class="halloween-pennant"></span>
+        <span class="halloween-pennant"></span><span class="halloween-pennant"></span><span class="halloween-pennant"></span><span class="halloween-pennant"></span>
+    </div>
+    <div class="theme-decor-songkran" aria-hidden="true">
+        <span class="songkran-flag"></span><span class="songkran-flag"></span><span class="songkran-flag"></span><span class="songkran-flag"></span>
+        <span class="songkran-flag"></span><span class="songkran-flag"></span><span class="songkran-flag"></span><span class="songkran-flag"></span>
+        <span class="songkran-flag"></span><span class="songkran-flag"></span><span class="songkran-flag"></span><span class="songkran-flag"></span>
+    </div>
+    <div class="theme-decor-christmas" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="header-top">
+                <div>
+                    <div class="title-row">
+                        <h1 class="site-title">เช็คเวลาเรียนของ thanyarak</h1>
+                        <span id="theme-status-pill" class="theme-pill">ธีมคริสต์มาส</span>
+                    </div>
+                    <p class="site-subtitle">
+                        รหัส 69040597 • คณะเทคโนโลยีการเกษตร • สาขาสัตวศาสตร์ • สจล. • ภาคการศึกษาที่ 2/2569
+                    </p>
+                </div>
+                <div class="header-controls">
+                    <button id="cycle-theme-btn" type="button" class="btn btn-sm" onclick="cycleThemeMode()">ธีม: คริสต์มาส</button>
+                    <button id="toggle-fx-btn" type="button" class="btn btn-sm" onclick="toggleThemeEffect()">เอฟเฟกต์: เปิด</button>
+                </div>
+            </div>
+
+            <div class="nav-bar">
+                <div class="nav-tabs">
+                    <button id="nav-attendance" type="button" class="btn btn-primary" onclick="switchPage('attendance')">เช็คเวลาเรียน</button>
+                    <button id="nav-gpa" type="button" class="btn" onclick="switchPage('gpa')">เกรดเฉลี่ย</button>
+                </div>
+                <div class="nav-actions">
+                    <label for="semester-select" style="font-size:0.76rem;font-weight:700;">ภาค:</label>
+                    <select id="semester-select" class="select" onchange="changeSemester(this.value)">
+                        <option value="2/2569" selected>2/2569</option>
+                        <option value="1/2569">1/2569</option>
+                        <option value="3/2569">3/2569</option>
+                    </select>
+                    <button id="nav-sync-ai" type="button" class="btn" onclick="openSyncAiModal('snapshot')">เชื่อมข้อมูล &amp; AI</button>
+                    <button type="button" class="btn" onclick="exportCSV()">ส่งออก CSV</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="card summary-banner">
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <div class="summary-label">จำนวนรายวิชา</div>
+                    <div id="summary-courses" class="summary-value">8 วิชา</div>
+                </div>
+                <div class="summary-box">
+                    <div class="summary-label">การเข้าเรียนเฉลี่ย</div>
+                    <div id="summary-rate" class="summary-value" style="color:#059669;">0.0%</div>
+                </div>
+                <div class="summary-box">
+                    <div class="summary-label">เช็กแล้ว (มาตรฐาน 16 คาบ)</div>
+                    <div id="summary-sessions" class="summary-value">0 / 128</div>
+                </div>
+                <div class="summary-box">
+                    <div class="summary-label">GPAX / เกียรตินิยม</div>
+                    <div id="summary-gpax" class="summary-value" style="color:#4338ca;">0.00</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-attendance" class="attendance-lock" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+                <div class="course-header">
+                    <div>
+                        <h2 style="margin:0;font-size:1rem;font-weight:800;">เช็คเวลาเรียนด่วน</h2>
+                        <p style="margin:2px 0 0;font-size:0.74rem;color:#64748b;">
+                            กติกา: 1 ครั้ง / วัน / รายวิชา / ภาคการศึกษา • คำนวณเปอร์เซนต์ตามคอร์สซิลลัส (เริ่มต้น 0%)
+                        </p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                        <button type="button" class="btn btn-sm" onclick="undoLastAttendance()">ย้อนกลับรายการล่าสุด</button>
+                        <label for="quick-date" style="font-size:0.76rem;font-weight:700;">วันที่:</label>
+                        <input id="quick-date" type="date" class="input">
+                    </div>
+                </div>
+
+                <div class="quick-check-grid">
+                    <select id="quick-course" class="select" onchange="syncQuickPartOptions()"></select>
+                    <select id="quick-part" class="select"></select>
+                    <div class="status-btn-group">
+                        <button type="button" class="btn btn-present" onclick="quickCheck('present')"><span class="status-dot" style="background:#fff;"></span>เข้าเรียน</button>
+                        <button type="button" class="btn btn-late" onclick="quickCheck('late')"><span class="status-dot" style="background:#fff;"></span>สาย</button>
+                        <button type="button" class="btn btn-absent" onclick="quickCheck('absent')"><span class="status-dot" style="background:#fff;"></span>ขาด</button>
+                        <button type="button" class="btn btn-leave" onclick="quickCheck('leave')"><span class="status-dot" style="background:#fff;"></span>ลา</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="course-cards-container" class="course-stack"></div>
+        </section>
+
+        <section id="page-gpa" class="hidden">
+            <div class="card">
+                <div class="gpa-header">
+                    <div>
+                        <h2 style="margin:0;font-size:1.05rem;font-weight:800;">คำนวณเกรดเฉลี่ยและเกียรตินิยม</h2>
+                        <p style="margin:3px 0 0;font-size:0.74rem;color:var(--text-muted);">
+                            รายวิชาเกณฑ์ S/U จะไม่ถูกนำไปคำนวณในตัวหาร GPA
+                        </p>
+                    </div>
+                    <div class="gpa-badges">
+                        <span class="gpa-badge">GPA ภาคนี้: <strong id="gpa-semester">0.00</strong></span>
+                        <span class="gpa-badge">GPAX สะสม: <strong id="gpax-overall">0.00</strong></span>
+                        <span id="honors-badge" class="gpa-badge">สถานะ: ยังไม่เข้าเกณฑ์เกียรตินิยม</span>
+                    </div>
+                </div>
+
+                <div class="prev-gpa-grid">
+                    <div>
+                        <label for="prev-credits" class="field-label">หน่วยกิตสะสมภาคก่อนหน้า</label>
+                        <input id="prev-credits" type="number" min="0" step="1" class="input" style="width:100%;" onchange="updatePrevCredits(this.value)">
+                    </div>
+                    <div>
+                        <label for="prev-gpax" class="field-label">GPAX สะสมภาคก่อนหน้า</label>
+                        <input id="prev-gpax" type="number" min="0" max="4" step="0.01" class="input" style="width:100%;" onchange="updatePrevGpax(this.value)">
+                    </div>
+                </div>
+
+                <div id="gpa-courses-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+                <div class="honors-panel">
+                    <div class="course-header">
+                        <div>
+                            <h3 style="margin:0;font-size:0.95rem;font-weight:800;">เกณฑ์และเช็กลิสต์ปริญญาเกียรตินิยม (ข้อ 27.1–27.2)</h3>
+                            <p style="margin:2px 0 0;font-size:0.72rem;color:var(--text-muted);">
+                                ข้อมูลเพิ่มเติมสำหรับตรวจสอบคุณสมบัติเบื้องต้นร่วมกับค่า GPAX สะสม
+                            </p>
+                        </div>
+                        <span id="honors-level-pill" class="theme-pill">ยังไม่เข้าเกณฑ์</span>
+                    </div>
+
+                    <div id="honors-status-banner" class="honors-status-banner">กำลังประเมินเกณฑ์เกียรตินิยม...</div>
+
+                    <div class="honors-checklist-grid">
+                        <label class="check-item"><input id="honors-within-plan" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.1 ระยะเวลาการศึกษาไม่เกินแผนหลักสูตร (ไม่นับภาคพิเศษของปีสุดท้าย)</span></label>
+                        <label class="check-item"><input id="honors-no-leave-penalty" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.3 ไม่เคยลาพักการศึกษาเพราะไม่ได้ลงทะเบียนเรียนตามกำหนด</span></label>
+                        <label class="check-item"><input id="honors-no-discipline" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.4 ไม่เคยถูกลงโทษเนื่องจากผิดวินัยนักศึกษา</span></label>
+                        <label class="check-item"><input id="honors-top-cohort" type="checkbox" onchange="updateHonorsCriteria()"><span>27.2.1 GPAX สูงสุดในกลุ่มผู้สำเร็จการศึกษาปีเดียวกันของหลักสูตร</span></label>
+                        <label class="check-item"><input id="honors-transfer-qualified" type="checkbox" onchange="updateHonorsCriteria()"><span>27.2.2–27.2.3 กรณีเทียบโอน: ได้ไม่ต่ำกว่า B หรือ S และเรียนในสถาบัน ≥ 2/3</span></label>
+                        <label class="check-item"><input id="honors-exemption-note" type="checkbox" onchange="updateHonorsCriteria()"><span>27.1.5–27.1.6 มีหนังสือยกเว้น/ประกาศสถาบัน (ถ้ามีกรณีศึกษาต่างประเทศ)</span></label>
+                    </div>
+
+                    <ul class="honors-rules-list">
+                        <li><strong>27.1.2</strong> ไม่มีรายวิชาใดได้ค่าระดับคะแนน F หรือ U (ระบบตรวจสอบจากรายการเกรดในหน้านี้ให้อัตโนมัติ)</li>
+                        <li><strong>27.2.1 เกียรตินิยมอันดับหนึ่งเหรียญทอง:</strong> GPAX ≥ 3.75, สูงสุดในกลุ่มรุ่นของหลักสูตร และไม่เทียบโอนจากสถาบันอื่น</li>
+                        <li><strong>27.2.2 เกียรตินิยมอันดับหนึ่ง:</strong> GPAX ≥ 3.50 (กรณีเทียบโอน ทุกวิชาต้องได้ ≥ B หรือ S และหน่วยกิตในสถาบัน ≥ 2/3)</li>
+                        <li><strong>27.2.3 เกียรตินิยมอันดับสอง:</strong> GPAX ≥ 3.25 (เงื่อนไขเทียบโอนและสัดส่วนหน่วยกิตเช่นเดียวกับอันดับหนึ่ง)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="weekly-schedule-section" class="card">
+            <div class="course-header">
+                <div>
+                    <h2 style="margin:0;font-size:1.05rem;font-weight:800;">ตารางเรียนรายสัปดาห์ (แนวตั้ง)</h2>
+                    <p style="margin:2px 0 0;font-size:0.74rem;color:#64748b;">
+                        แสดงร่วมกันทั้งหน้าเช็คเวลาเรียนและหน้าเกรดเฉลี่ย • แยกป้ายประเภทคาบ บรรยาย / ปฏิบัติ ชัดเจน
+                    </p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                    <span class="session-type-tag session-type-lecture">บรรยาย</span>
+                    <span class="session-type-tag session-type-lab">ปฏิบัติ</span>
+                    <span class="theme-pill">ภาคการศึกษาที่ 2/2569</span>
+                </div>
+            </div>
+            <div id="schedule-type-summary" class="schedule-summary-bar"></div>
+            <div id="vertical-schedule-list" class="schedule-days"></div>
+        </section>
+    </main>
+
+    <!-- โมดอลรายละเอียด / ประวัติ -->
+    <div id="detail-modal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-panel">
+            <div class="modal-head">
+                <div>
+                    <div id="modal-code" class="course-meta"></div>
+                    <h3 id="modal-title" style="margin:2px 0 0;font-size:1.1rem;font-weight:800;"></h3>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="closeDetailModal()">ปิด</button>
+            </div>
+            <div id="modal-part-tabs" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <div id="modal-syllabus-box" style="padding:12px;border-radius:12px;background:var(--surface-muted);border:1px solid var(--border-color);font-size:0.76rem;"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="course-header">
+                    <h4 style="margin:0;font-size:0.9rem;font-weight:800;">ประวัติการเช็กเวลาเรียนและการแก้ไขเพิ่มเติม</h4>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button type="button" class="btn btn-sm" onclick="undoLastAttendance()">ยกเลิกทำรายการล่าสุด</button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="openEditLogModal(activeModalCourseId, null)">+ เพิ่มรายการย้อนหลัง</button>
+                        <button type="button" class="btn btn-sm btn-danger-soft" onclick="requestClearCourseLogs(activeModalCourseId)">ล้างประวัติวิชานี้</button>
+                    </div>
+                </div>
+                <div id="modal-quick-add-box" style="padding:12px;border-radius:12px;background:var(--surface-muted);border:1px solid var(--border-color);display:flex;flex-direction:column;gap:8px;">
+                    <div style="font-size:0.76rem;font-weight:800;">บันทึก/แก้ไขรายการย้อนหลังด่วนในหน้าต่างนี้</div>
+                    <div class="modal-grid-2">
+                        <div><label for="modal-inline-part" class="field-label">คาบ / ภาคเรียนย่อย</label><select id="modal-inline-part" class="select" style="width:100%;"></select></div>
+                        <div><label for="modal-inline-date" class="field-label">วันที่</label><input id="modal-inline-date" type="date" class="input" style="width:100%;"></div>
+                    </div>
+                    <div class="modal-grid-2">
+                        <div>
+                            <label for="modal-inline-status" class="field-label">สถานะ</label>
+                            <select id="modal-inline-status" class="select" style="width:100%;">
+                                <option value="present">เข้าเรียน (มา)</option>
+                                <option value="late">สาย</option>
+                                <option value="absent">ขาด</option>
+                                <option value="leave">ลา</option>
+                            </select>
+                        </div>
+                        <div><label for="modal-inline-hours" class="field-label">ชั่วโมง</label><input id="modal-inline-hours" type="number" min="0.5" max="12" step="0.5" value="1" class="input" style="width:100%;"></div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <input id="modal-inline-note" type="text" class="input" style="flex:1;min-width:180px;" placeholder="หมายเหตุ เช่น ลาป่วย / มาสาย / แล็บ">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="saveInlineModalLog()">บันทึกย้อนหลัง</button>
+                    </div>
+                </div>
+                <div id="modal-logs" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- โมดอลแก้ไขรายการ -->
+    <div id="edit-log-modal" class="modal-backdrop hidden" onclick="closeEditLogBackdrop(event)">
+        <div class="modal-panel narrow">
+            <div class="modal-head">
+                <h3 id="edit-log-title" style="margin:0;font-size:1rem;font-weight:800;">แก้ไขเพิ่มเติมรายการเช็กชื่อ</h3>
+                <button type="button" class="btn btn-sm" onclick="closeEditLogModal()">ปิด</button>
+            </div>
+            <input id="edit-log-id" type="hidden">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <div><label for="edit-log-course" class="field-label">รายวิชา</label><select id="edit-log-course" class="select" style="width:100%;" onchange="syncEditLogParts()"></select></div>
+                <div class="modal-grid-2">
+                    <div><label for="edit-log-part" class="field-label">ภาคเรียนย่อย</label><select id="edit-log-part" class="select" style="width:100%;"></select></div>
+                    <div><label for="edit-log-date" class="field-label">วันที่</label><input id="edit-log-date" type="date" class="input" style="width:100%;"></div>
+                </div>
+                <div class="modal-grid-2">
+                    <div>
+                        <label for="edit-log-status" class="field-label">สถานะ</label>
+                        <select id="edit-log-status" class="select" style="width:100%;">
+                            <option value="present">เข้าเรียน</option>
+                            <option value="late">สาย</option>
+                            <option value="absent">ขาด</option>
+                            <option value="leave">ลา</option>
+                        </select>
+                    </div>
+                    <div><label for="edit-log-hours" class="field-label">จำนวนชั่วโมง</label><input id="edit-log-hours" type="number" min="0.5" max="12" step="0.5" value="1" class="input" style="width:100%;"></div>
+                </div>
+                <div><label for="edit-log-note" class="field-label">หมายเหตุ</label><input id="edit-log-note" type="text" class="input" style="width:100%;" placeholder="ระบุหมายเหตุหรือเหตุผลการลา/สาย"></div>
+                <div id="edit-log-conflict-box" class="hidden" style="padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.75rem;">
+                    <div style="font-weight:700;margin-bottom:6px;">พบรายการเช็กชื่อในวันและภาคเดียวกันอยู่แล้ว</div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn btn-sm btn-late" onclick="saveEditedLog(true, false)">เขียนทับรายการเดิม</button>
+                        <button type="button" class="btn btn-sm" onclick="saveEditedLog(false, true)">เพิ่มเป็นอีกคาบ</button>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" class="btn btn-sm" onclick="closeEditLogModal()">ยกเลิก</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="saveEditedLog(false, false)">บันทึกการแก้ไข</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- โมดอลยืนยันล้างประวัติ -->
+    <div id="confirm-clear-modal" class="modal-backdrop hidden">
+        <div class="modal-panel narrow">
+            <h3 style="margin:0;font-size:1rem;font-weight:800;">ยืนยันการล้างประวัติ</h3>
+            <p id="confirm-clear-text" style="margin:0;font-size:0.8rem;color:var(--text-muted);"></p>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn btn-sm" onclick="closeConfirmClearModal()">ยกเลิก</button>
+                <button type="button" id="confirm-clear-btn" class="btn btn-sm btn-absent">ยืนยันลบประวัติ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- โมดอลเชื่อมข้อมูล & AI -->
+    <div id="sync-ai-modal" class="modal-backdrop hidden" onclick="closeSyncAiBackdrop(event)">
+        <div class="modal-panel wide">
+            <div class="modal-head">
+                <div>
+                    <div class="course-meta">โมดูลผสานข้อมูลแบบปลอดภัย &amp; ผู้ช่วยวิเคราะห์</div>
+                    <h3 style="margin:2px 0 0;font-size:1.1rem;font-weight:800;">เชื่อมข้อมูล &amp; AI</h3>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="closeSyncAiModal()">ปิด</button>
+            </div>
+
+            <div class="sync-tabs">
+                <button id="sync-tab-snapshot" type="button" class="btn btn-sm btn-primary" onclick="switchSyncTab('snapshot')">1. ตรวจสอบสแนปช็อต</button>
+                <button id="sync-tab-import" type="button" class="btn btn-sm" onclick="switchSyncTab('import')">2. นำเข้า / ผสาน JSON &amp; CSV</button>
+                <button id="sync-tab-webhook" type="button" class="btn btn-sm" onclick="switchSyncTab('webhook')">3. Webhook / REST Sync</button>
+                <button id="sync-tab-supabase" type="button" class="btn btn-sm" onclick="switchSyncTab('supabase')">4. Supabase Sync</button>
+                <button id="sync-tab-ai" type="button" class="btn btn-sm" onclick="switchSyncTab('ai')">5. ผู้ช่วย AI &amp; แพตช์โค้ด</button>
+            </div>
+
+            <div id="sync-panel-snapshot" class="sync-box">
+                <div class="summary-grid">
+                    <div class="summary-box"><div class="summary-label">เช็กชื่อรวมในภาค</div><div id="snap-total-logs" class="summary-value">0 รายการ</div></div>
+                    <div class="summary-box"><div class="summary-label">Checksum สแนปช็อต</div><div id="snap-checksum" class="summary-value" style="font-size:0.95rem;">-</div></div>
+                    <div class="summary-box"><div class="summary-label">สถานะ Schema</div><div id="snap-schema-status" class="summary-value" style="font-size:0.95rem;color:#059669;">สมบูรณ์</div></div>
+                    <div class="summary-box"><div class="summary-label">สำรองอัตโนมัติล่าสุด</div><div id="snap-backup-time" class="summary-value" style="font-size:0.82rem;">ยังไม่มี</div></div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="createAutoBackup('สำรองข้อมูลด้วยตนเอง'); renderSnapshotPanel(); showToast('สร้างจุดสำรองแล้ว');">สร้างจุดสำรองข้อมูล</button>
+                    <button type="button" class="btn btn-sm" onclick="exportJsonBackup()">ส่งออก JSON Backup</button>
+                    <button type="button" class="btn btn-sm" onclick="copySnapshotJson()">คัดลอก JSON</button>
+                    <button type="button" class="btn btn-sm btn-danger-soft" onclick="restoreLatestBackup()">กู้คืนจากจุดสำรองล่าสุด</button>
+                </div>
+                <textarea id="snapshot-json-preview" class="textarea" readonly aria-label="ตัวอย่าง JSON สแนปช็อต"></textarea>
+            </div>
+
+            <div id="sync-panel-import" class="sync-box hidden">
+                <div class="modal-grid-2">
+                    <div><label for="import-file-input" class="field-label">เลือกไฟล์ JSON หรือ CSV</label><input id="import-file-input" type="file" accept=".json,.csv,application/json,text/csv" class="input" style="width:100%;" onchange="handleImportFileChange(event)"></div>
+                    <div>
+                        <label for="import-merge-mode" class="field-label">โหมดการผสานข้อมูล</label>
+                        <select id="import-merge-mode" class="select" style="width:100%;">
+                            <option value="merge-safe">ผสานไม่ทับข้อมูลเดิม (แนะนำ)</option>
+                            <option value="replace-after-backup">แทนที่ทั้งหมดหลังสำรองอัตโนมัติ</option>
+                        </select>
+                    </div>
+                </div>
+                <div><label for="import-payload-text" class="field-label">วางเนื้อหา JSON Backup หรือ CSV</label><textarea id="import-payload-text" class="textarea"></textarea></div>
+                <div id="import-validation-msg" class="honors-status-banner">พร้อมตรวจสอบโครงสร้างข้อมูล</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn btn-sm" onclick="validateImportPayload()">ตรวจสอบ Schema</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="applyImportPayload()">ยืนยันนำเข้า / ผสานข้อมูล</button>
+                </div>
+            </div>
+
+            <div id="sync-panel-webhook" class="sync-box hidden">
+                <div class="modal-grid-2">
+                    <div><label for="webhook-url" class="field-label">Webhook / REST Endpoint URL</label><input id="webhook-url" type="url" class="input" style="width:100%;"></div>
+                    <div><label for="webhook-token" class="field-label">Bearer / API Key (ไม่บังคับ)</label><input id="webhook-token" type="password" class="input" style="width:100%;"></div>
+                </div>
+                <label class="check-item"><input id="webhook-save-token" type="checkbox"><span>บันทึกโทเคนใน localStorage ของเบราว์เซอร์นี้</span></label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn btn-sm" onclick="saveWebhookConfig()">บันทึกการตั้งค่า</button>
+                    <button type="button" class="btn btn-sm" onclick="testWebhookConnection()">ทดสอบการเชื่อมต่อ</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="pushSnapshotToWebhook()">ส่งสแนปช็อตขึ้น (Push)</button>
+                    <button type="button" class="btn btn-sm" onclick="pullAndMergeWebhook()">ดึงและผสานข้อมูล (Pull &amp; Merge)</button>
+                </div>
+                <div id="webhook-status-log" class="honors-status-banner">ยังไม่ได้ทดสอบการเชื่อมต่อ Endpoint</div>
+            </div>
+
+            <div id="sync-panel-supabase" class="sync-box hidden">
+                <div class="honors-status-banner">ใช้ <strong>Supabase Publishable Key</strong> สำหรับฝั่งเบราว์เซอร์ (ห้ามใช้ <code>service_role</code>) และเปิด RLS ให้เหมาะสม</div>
+                <div class="modal-grid-2">
+                    <div><label for="supabase-url" class="field-label">Project URL</label><input id="supabase-url" type="url" class="input" style="width:100%;" placeholder="https://xxxxxxxxxxxx.supabase.co"></div>
+                    <div><label for="supabase-key" class="field-label">Publishable Key (Client-side)</label><input id="supabase-key" type="text" class="input" style="width:100%;" autocomplete="off"></div>
+                </div>
+                <div class="modal-grid-2">
+                    <div><label for="supabase-table" class="field-label">ชื่อตาราง</label><input id="supabase-table" type="text" class="input" style="width:100%;" value="attendance_snapshots"></div>
+                    <div><label for="supabase-record-key" class="field-label">คีย์บันทึก</label><input id="supabase-record-key" type="text" class="input" style="width:100%;" value="tanyarak-2-2569"></div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn btn-sm" onclick="saveSupabaseConfig()">บันทึกการตั้งค่า Supabase</button>
+                    <button type="button" class="btn btn-sm" onclick="testSupabaseConnection()">ทดสอบการเชื่อมต่อ</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="pushSupabaseSnapshot()">ส่งสแนปช็อตขึ้น (Push)</button>
+                    <button type="button" class="btn btn-sm" onclick="pullAndMergeSupabase()">ดึงและผสานข้อมูล (Pull &amp; Merge)</button>
+                </div>
+                <div id="supabase-status-log" class="honors-status-banner">พร้อมตั้งค่า Project URL และทดสอบการเชื่อมต่อ Supabase</div>
+            </div>
+
+            <div id="sync-panel-ai" class="sync-box hidden">
+                <div class="modal-grid-2">
+                    <div><label for="gemini-api-key" class="field-label">Gemini API Key (ไม่บังคับ — เก็บเฉพาะในหน่วยความจำชั่วคราว)</label><input id="gemini-api-key" type="password" class="input" style="width:100%;" placeholder="AIza..."></div>
+                    <div><label for="ai-prompt-input" class="field-label">คำถามหรือบริบท</label><input id="ai-prompt-input" type="text" class="input" style="width:100%;"></div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="runAiAdvisor()">วิเคราะห์ความเสี่ยง &amp; เกียรตินิยม</button>
+                    <button type="button" class="btn btn-sm" onclick="copyAiSnippet()">คัดลอกโค้ด GAS</button>
+                    <button type="button" class="btn btn-sm" onclick="requestApplyAiNotePatch()">นำหมายเหตุแนะนำไปบันทึก</button>
+                </div>
+                <div id="ai-advice-output" class="honors-status-banner" style="white-space:pre-line;">กดปุ่ม "วิเคราะห์ความเสี่ยง &amp; เกียรตินิยม"</div>
+                <div><div class="field-label">ตัวอย่างโค้ดเชื่อมข้อมูล (GAS)</div><pre id="ai-code-snippet" class="code-snippet"></pre></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-box" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script>
+        const STORAGE_KEY = 'thanyarak_attendance_2_2569_complete_v3';
+        const FX_STORAGE_KEY = 'tanyarak_fx_by_theme_v1';
+        const BACKUP_STORAGE_KEY = 'tanyarak_auto_backup_v1';
+        const SYNC_CONFIG_KEY = 'tanyarak_sync_config_v1';
+        const SUPABASE_URL_KEY = 'tanyarak_supabase_url';
+        const SUPABASE_KEY_STORAGE = 'tanyarak_supabase_key';
+        const SUPABASE_TABLE_KEY = 'tanyarak_supabase_table';
+        const SUPABASE_RECORD_KEY = 'tanyarak_supabase_record_key';
+        const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_i8X7VO4mCKbIYyTIty2rSA_9hOOFEdT';
+        const STANDARD_SESSIONS = 16;
+
+        const SYLLABUS_COURSES = [
+            { id: 'team-project-1', code: '90641004', name: 'Team-project 1', credits: 2, day: 'ศุกร์', period: 'เช้า', time: '10:00 - 12:00', room: 'คณะเทคโนโลยีการเกษตร', instructor: 'คณะกรรมการโครงงาน', gradingType: 'SU', assessment: 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)', absenceRule: 'เข้าร่วมประชุมและส่งงานตามกำหนด', syllabusSessions: 16, parts: [{ key: 'lab', label: 'ปฏิบัติ (โครงงาน)', day: 'ศุกร์', period: 'เช้า', time: '10:00 - 12:00' }] },
+            { id: 'digital-citizen', code: '90641007', name: 'digital citizen', credits: 3, day: 'พุธ', period: 'บ่าย', time: '13:00 - 16:00', room: 'กลุ่มเรียน 405', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'SU', assessment: 'เกณฑ์ผ่าน/ไม่ผ่าน (S/U)', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด U', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พุธ', period: 'บ่าย', time: '13:00 - 16:00' }] },
+            { id: 'basic-chem', code: '04006020', name: 'basic chemistry for agriculture', credits: 3, day: 'อังคาร / พฤหัส', period: 'เช้า', time: 'บรรยาย อ. 10:00-12:00 / ปฏิบัติ พฤ. 09:00-12:00', room: 'C201 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์ภาควิชาเคมี', gradingType: 'GPA', assessment: 'คะแนนเก็บ 55% + สอบ 45%', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด F', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'ภาคบรรยาย', day: 'อังคาร', period: 'เช้า', time: '10:00 - 12:00', room: 'C201' }, { key: 'lab', label: 'ภาคปฏิบัติ', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'ห้องปฏิบัติการเคมี' }] },
+            { id: 'basic-micro', code: '04006034', name: 'basic microbiology for agriculture', credits: 3, day: 'พฤหัส / อังคาร', period: 'บรรยาย พฤ. เช้า / ปฏิบัติ อ. บ่าย', time: 'บรรยาย พฤ. 09:00-12:00 / ปฏิบัติ อ. 13:00-16:00', room: 'C201 คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์ภาควิชาจุลชีววิทยา', gradingType: 'GPA', assessment: 'คะแนนเก็บ 55% + สอบ 45%', absenceRule: 'ขาดเรียนเกิน 3 ครั้ง ได้เกรด U', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'ภาคบรรยาย', day: 'พฤหัส', period: 'เช้า', time: '09:00 - 12:00', room: 'C201' }, { key: 'lab', label: 'ภาคปฏิบัติ', day: 'อังคาร', period: 'บ่าย', time: '13:00 - 16:00', room: 'ห้องปฏิบัติการจุลชีววิทยา' }] },
+            { id: 'sustainable-livestock', code: '04036005', name: 'sustainable livestock production', credits: 3, day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'A102', instructor: 'คณาจารย์ภาควิชาการผลิตสัตว์และประมง', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'ศุกร์', period: 'บ่าย', time: '13:00 - 16:00' }] },
+            { id: 'roles-animal-sci', code: '04036000', name: 'roles and professional image in animal science', credits: 2, day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00', room: 'คณะเทคโนโลยีการเกษตร', instructor: 'คณาจารย์สาขาสัตวศาสตร์', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สาขา', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'พุธ', period: 'เช้า', time: '09:00 - 12:00' }] },
+            { id: 'emotional-art', code: '90642148', name: 'ศิลปะการพัฒนาอารมณ์', credits: 3, day: 'จันทร์', period: 'บ่าย', time: '13:00 - 16:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'จันทร์', period: 'บ่าย', time: '13:00 - 16:00' }] },
+            { id: 'chinese-fandom', code: '90644058', name: 'CHINESE FANDOM', credits: 3, day: 'จันทร์', period: 'เช้า', time: '09:00 - 12:00', room: 'อาคารเรียนรวม', instructor: 'คณาจารย์หมวดวิชาศึกษาทั่วไป', gradingType: 'GPA', assessment: 'ประเมินตามเกณฑ์รายวิชา', absenceRule: 'เข้าเรียนสม่ำเสมอตามเกณฑ์สถาบัน', syllabusSessions: 16, parts: [{ key: 'lecture', label: 'บรรยาย', day: 'จันทร์', period: 'เช้า', time: '09:00 - 12:00' }] }
+        ];
+
+        const GRADE_POINTS = { 'A': 4.0, 'B+': 3.5, 'B': 3.0, 'C+': 2.5, 'C': 2.0, 'D+': 1.5, 'D': 1.0, 'F': 0.0 };
+        const STATUS_LABELS = { present: 'เข้าเรียน', late: 'สาย', absent: 'ขาด', leave: 'ลา' };
+        const THEME_META = {
+            christmas: { label: 'คริสต์มาส', bodyClass: 'theme-christmas' },
+            songkran: { label: 'สงกรานต์', bodyClass: 'theme-songkran' },
+            vintage: { label: 'วินเทจ', bodyClass: 'theme-vintage' },
+            halloween: { label: 'ฮาโลวีน', bodyClass: 'theme-halloween' },
+            loykrathong: { label: 'ลอยกระทง', bodyClass: 'theme-loykrathong' },
+            normal: { label: 'ปกติ', bodyClass: 'theme-normal' }
+        };
+        const THEME_ORDER = ['christmas', 'songkran', 'vintage', 'halloween', 'loykrathong', 'normal'];
+
+        function getLocalDateString() {
+            const now = new Date();
+            const offsetMs = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+        }
+
+        function createDefaultSemesterData() {
+            const logs = {}, grades = {}, suStatus = {}, syllabusSessions = {};
+            SYLLABUS_COURSES.forEach(c => {
+                logs[c.id] = [];
+                grades[c.id] = c.gradingType === 'SU' ? 'S' : 'A';
+                suStatus[c.id] = c.gradingType === 'SU' ? 'S' : null;
+                syllabusSessions[c.id] = c.syllabusSessions || STANDARD_SESSIONS;
+            });
+            return {
+                logs, grades, suStatus, syllabusSessions, undoStack: [],
+                prevCredits: 0, prevGpax: 0,
+                honorsCriteria: { withinPlan: true, noLeavePenalty: true, noDiscipline: true, topCohort: false, transferQualified: true, exemptionNote: false }
+            };
+        }
+
+        function loadState() {
+            const defaultFx = { christmas: true, songkran: true, vintage: true, halloween: true, loykrathong: true, normal: true };
+            const fallback = {
+                semester: '2/2569', page: 'attendance', themeMode: 'christmas', fxEnabled: { ...defaultFx },
+                semesters: { '2/2569': createDefaultSemesterData(), '1/2569': createDefaultSemesterData(), '3/2569': createDefaultSemesterData() }
+            };
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const fxRaw = localStorage.getItem(FX_STORAGE_KEY);
+                let savedFx = { ...defaultFx };
+                if (fxRaw) {
+                    const p = JSON.parse(fxRaw);
+                    THEME_ORDER.forEach(k => { if (p[k] !== undefined) savedFx[k] = Boolean(p[k]); });
+                }
+                if (!raw) return { ...fallback, fxEnabled: savedFx };
+                const parsed = JSON.parse(raw);
+                const semesters = {};
+                ['2/2569', '1/2569', '3/2569'].forEach(sem => {
+                    const def = createDefaultSemesterData();
+                    const src = (parsed.semesters && parsed.semesters[sem]) || {};
+                    semesters[sem] = {
+                        ...def, ...src,
+                        logs: { ...def.logs, ...(src.logs || {}) },
+                        grades: { ...def.grades, ...(src.grades || {}) },
+                        suStatus: { ...def.suStatus, ...(src.suStatus || {}) },
+                        syllabusSessions: { ...def.syllabusSessions, ...(src.syllabusSessions || {}) },
+                        undoStack: Array.isArray(src.undoStack) ? src.undoStack.slice(-20) : [],
+                        honorsCriteria: { ...def.honorsCriteria, ...(src.honorsCriteria || {}) }
+                    };
+                });
+                return {
+                    semester: ['2/2569', '1/2569', '3/2569'].includes(parsed.semester) ? parsed.semester : '2/2569',
+                    page: parsed.page === 'gpa' ? 'gpa' : 'attendance',
+                    themeMode: THEME_ORDER.includes(parsed.themeMode) ? parsed.themeMode : 'christmas',
+                    fxEnabled: { ...savedFx, ...(parsed.fxEnabled || {}) },
+                    semesters
+                };
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        let state = loadState();
+        let activeModalCourseId = null;
+        let activeModalPart = 'all';
+        let pendingClearCourseId = null;
+        let toastTimer = null;
+        let sessionWebhookToken = '';
+        let latestAiRecommendation = null;
+        let reseedFxParticlesFn = null;
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(state.fxEnabled));
+            } catch (e) {}
+        }
+
+        function getCurrentSemesterData() {
+            if (!state.semesters[state.semester]) state.semesters[state.semester] = createDefaultSemesterData();
+            return state.semesters[state.semester];
+        }
+
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            box.textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+        }
+
+        function pushUndoSnapshot(semData, label) {
+            if (!Array.isArray(semData.undoStack)) semData.undoStack = [];
+            semData.undoStack.push({ label, timestamp: Date.now(), logs: JSON.parse(JSON.stringify(semData.logs)) });
+            if (semData.undoStack.length > 20) semData.undoStack.shift();
+        }
+
+        function getCourseSyllabusSessions(courseId) {
+            const semData = getCurrentSemesterData();
+            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            const fallback = course ? (course.syllabusSessions || STANDARD_SESSIONS) : STANDARD_SESSIONS;
+            const parsed = Number(semData.syllabusSessions && semData.syllabusSessions[courseId]);
+            return Number.isFinite(parsed) && parsed > 0 ? Math.min(120, Math.round(parsed)) : fallback;
+        }
+
+        function setCourseSyllabusSessions(courseId, sessionsValue) {
+            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            if (!course) return;
+            const semData = getCurrentSemesterData();
+            const parsed = Number(sessionsValue);
+            semData.syllabusSessions[courseId] = Number.isFinite(parsed) && parsed > 0 ? Math.min(120, Math.round(parsed)) : (course.syllabusSessions || STANDARD_SESSIONS);
+            saveState();
+            renderCourseCards();
+            renderSummaryBanner();
+            if (!document.getElementById('detail-modal').classList.contains('hidden') && activeModalCourseId === courseId) openDetailModal(courseId);
+            showToast(`อัปเดตซิลลัส ${course.name}: ${semData.syllabusSessions[courseId]} คาบ`);
+        }
+
+        function computeCourseAttendance(courseId) {
+            const semData = getCurrentSemesterData();
+            const courseLogs = semData.logs[courseId] || [];
+            const syllabusSessions = getCourseSyllabusSessions(courseId);
+            const weightPerSession = 100 / syllabusSessions;
+            let presentCount = 0, lateCount = 0, absentCount = 0, leaveCount = 0, totalHours = 0;
+            courseLogs.forEach(entry => {
+                totalHours += Number(entry.hours) || 1;
+                if (entry.status === 'present') presentCount++;
+                else if (entry.status === 'late') lateCount++;
+                else if (entry.status === 'absent') absentCount++;
+                else if (entry.status === 'leave') leaveCount++;
+            });
+            const totalRecorded = courseLogs.length;
+            const weighted = presentCount + (lateCount * 0.5);
+            const rate = Math.min(100, weighted * weightPerSession);
+            return { totalRecorded, presentCount, lateCount, absentCount, leaveCount, totalHours, rate, syllabusSessions, weightPerSession };
+        }
+
+        function getAbsenceQuotaWarning(course, absentCount) {
+            if (course.id === 'basic-chem' && absentCount >= 3) return `ขาดเรียน ${absentCount} ครั้ง ถึงโควตาเสี่ยง F (เกิน 3 ครั้ง)`;
+            if ((course.id === 'basic-micro' || course.id === 'digital-citizen') && absentCount >= 3) return `ขาดเรียน ${absentCount} ครั้ง ถึงโควตาเสี่ยง U (เกิน 3 ครั้ง)`;
+            return null;
+        }
+
+        function switchPage(page) {
+            state.page = page === 'gpa' ? 'gpa' : 'attendance';
+            document.getElementById('page-attendance').classList.toggle('hidden', state.page !== 'attendance');
+            document.getElementById('page-gpa').classList.toggle('hidden', state.page !== 'gpa');
+            document.getElementById('nav-attendance').className = state.page === 'attendance' ? 'btn btn-primary' : 'btn';
+            document.getElementById('nav-gpa').className = state.page === 'gpa' ? 'btn btn-primary' : 'btn';
+            saveState();
+        }
+
+        function changeSemester(sem) {
+            state.semester = sem;
+            saveState();
+            renderAll();
+            showToast(`เปลี่ยนเป็นภาคการศึกษา ${sem}`);
+        }
+
+        function cycleThemeMode() {
+            const idx = THEME_ORDER.indexOf(state.themeMode);
+            state.themeMode = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+            saveState();
+            applyThemeAndEffects();
+            if (typeof reseedFxParticlesFn === 'function') reseedFxParticlesFn();
+            showToast(`สลับเป็นธีม${THEME_META[state.themeMode].label}`);
+        }
+
+        function toggleThemeEffect() {
+            const mode = state.themeMode;
+            state.fxEnabled[mode] = !Boolean(state.fxEnabled[mode]);
+            saveState();
+            applyThemeAndEffects();
+            if (state.fxEnabled[mode] && typeof reseedFxParticlesFn === 'function') reseedFxParticlesFn();
+            showToast(state.fxEnabled[mode] ? `เปิดเอฟเฟกต์${THEME_META[mode].label}` : `ปิดเฉพาะเอฟเฟกต์${THEME_META[mode].label}`);
+        }
+
+        function applyThemeAndEffects() {
+            const mode = state.themeMode;
+            const meta = THEME_META[mode] || THEME_META.normal;
+            const fxOn = Boolean(state.fxEnabled[mode]);
+            document.body.className = `${meta.bodyClass} ${fxOn ? 'fx-motion-on' : 'fx-motion-off'}`;
+            document.getElementById('theme-status-pill').textContent = `ธีม${meta.label}`;
+            document.getElementById('cycle-theme-btn').textContent = `ธีม: ${meta.label}`;
+            document.getElementById('toggle-fx-btn').textContent = fxOn ? 'เอฟเฟกต์: เปิด' : 'เอฟเฟกต์: ปิด';
+        }
+
+        function computeChecksum(obj) {
+            const str = JSON.stringify(obj || {});
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return (hash >>> 0).toString(16).padStart(8, '0');
+        }
+
+        function createAutoBackup(reason) {
+            try {
+                const payload = { reason: reason || 'auto', createdAt: new Date().toISOString(), checksum: computeChecksum(state), snapshot: JSON.parse(JSON.stringify(state)) };
+                localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(payload));
+                return payload;
+            } catch (e) { return null; }
+        }
+
+        function loadAutoBackup() {
+            try {
+                const raw = localStorage.getItem(BACKUP_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        function restoreLatestBackup() {
+            const backup = loadAutoBackup();
+            if (!backup || !backup.snapshot) { showToast('ไม่พบจุดสำรองข้อมูลในเครื่อง'); return; }
+            state = { ...state, ...backup.snapshot, semesters: backup.snapshot.semesters || state.semesters, fxEnabled: { ...state.fxEnabled, ...(backup.snapshot.fxEnabled || {}) } };
+            saveState();
+            switchPage(state.page);
+            renderAll();
+            renderSnapshotPanel();
+            showToast('กู้คืนข้อมูลจากจุดสำรองล่าสุดเรียบร้อย');
+        }
+
+        function evaluateHonors(semData, gpax) {
+            const c = semData.honorsCriteria || {};
+            const hasFailGrade = SYLLABUS_COURSES.some(course => course.gradingType === 'SU' ? ((semData.suStatus && semData.suStatus[course.id] === 'U') || semData.grades[course.id] === 'U') : semData.grades[course.id] === 'F');
+            const baseEligible = !hasFailGrade && Boolean(c.withinPlan) && Boolean(c.noLeavePenalty) && Boolean(c.noDiscipline);
+            let level = 'none', shortLabel = 'ยังไม่เข้าเกณฑ์เกียรตินิยม', bannerText = 'ยังไม่เข้าเกณฑ์ปริญญาเกียรตินิยม';
+            if (hasFailGrade) bannerText = 'พบรายวิชาที่ได้ F หรือ U — ไม่เข้าเกณฑ์ปริญญาเกียรตินิยมตามข้อ 27.1.2';
+            else if (!baseEligible) bannerText = 'เงื่อนไขพื้นฐานข้อ 27.1.1 / 27.1.3 / 27.1.4 ยังไม่ครบถ้วน';
+            else if (gpax >= 3.75 && Boolean(c.topCohort) && Boolean(c.transferQualified)) { level = 'gold'; shortLabel = 'เกียรตินิยมอันดับหนึ่งเหรียญทอง (27.2.1)'; bannerText = `เข้าเกณฑ์เบื้องต้น: เกียรตินิยมอันดับหนึ่งเหรียญทอง (GPAX ${gpax.toFixed(2)})`; }
+            else if (gpax >= 3.50 && Boolean(c.transferQualified)) { level = 'first'; shortLabel = 'เกียรตินิยมอันดับหนึ่ง (27.2.2)'; bannerText = `เข้าเกณฑ์เบื้องต้น: เกียรตินิยมอันดับหนึ่ง (GPAX ${gpax.toFixed(2)})`; }
+            else if (gpax >= 3.25 && Boolean(c.transferQualified)) { level = 'second'; shortLabel = 'เกียรตินิยมอันดับสอง (27.2.3)'; bannerText = `เข้าเกณฑ์เบื้องต้น: เกียรตินิยมอันดับสอง (GPAX ${gpax.toFixed(2)})`; }
+            else bannerText = `GPAX ปัจจุบัน ${gpax.toFixed(2)} — ยังไม่ถึงเกณฑ์ขั้นต่ำ 3.25`;
+            return { level, shortLabel, bannerText };
+        }
+
+        function renderSummaryBanner() {
+            const semData = getCurrentSemesterData();
+            let totalSessions = 0, rateSum = 0;
+            SYLLABUS_COURSES.forEach(c => { const s = computeCourseAttendance(c.id); totalSessions += s.totalRecorded; rateSum += s.rate; });
+            const avgRate = SYLLABUS_COURSES.length > 0 ? rateSum / SYLLABUS_COURSES.length : 0;
+            let semCredits = 0, semPoints = 0;
+            SYLLABUS_COURSES.forEach(c => { if (c.gradingType !== 'SU') { semCredits += c.credits; semPoints += c.credits * (GRADE_POINTS[semData.grades[c.id] || 'A'] ?? 0); } });
+            const prevCredits = Number(semData.prevCredits) || 0, prevGpax = Number(semData.prevGpax) || 0;
+            const gpax = (prevCredits + semCredits) > 0 ? ((prevCredits * prevGpax) + semPoints) / (prevCredits + semCredits) : 0;
+            const honors = evaluateHonors(semData, gpax);
+            document.getElementById('summary-courses').textContent = `${SYLLABUS_COURSES.length} วิชา`;
+            document.getElementById('summary-rate').textContent = `${avgRate.toFixed(1)}%`;
+            document.getElementById('summary-sessions').textContent = `${totalSessions} / ${SYLLABUS_COURSES.length * STANDARD_SESSIONS}`;
+            document.getElementById('summary-gpax').textContent = `${gpax.toFixed(2)} • ${honors.level === 'none' ? 'ปกติ' : 'เกียรตินิยม'}`;
+        }
+
+        function renderVerticalSchedule() {
+            const container = document.getElementById('vertical-schedule-list');
+            const summaryEl = document.getElementById('schedule-type-summary');
+            if (!container) return;
+            const daysOrder = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์'];
+            const grouped = Object.fromEntries(daysOrder.map(d => [d, []]));
+            const classify = (course, part) => {
+                const t = `${part.key || ''} ${part.label || ''}`.toLowerCase();
+                return (t.includes('lab') || t.includes('ปฏิบัติ'))
+                    ? { mode: 'lab', text: course.id === 'team-project-1' ? 'ปฏิบัติ (โครงงาน)' : 'ปฏิบัติ' }
+                    : { mode: 'lecture', text: 'บรรยาย' };
+            };
+            let lectureTotal = 0, labTotal = 0;
+            SYLLABUS_COURSES.forEach(course => {
+                course.parts.forEach(part => {
+                    const st = classify(course, part);
+                    if (st.mode === 'lab') labTotal++; else lectureTotal++;
+                    grouped[daysOrder.includes(part.day) ? part.day : 'ศุกร์'].push({ course, part, sessionType: st });
+                });
+            });
+            if (summaryEl) {
+                summaryEl.innerHTML = `<span class="session-type-tag session-type-lecture">รวมคาบบรรยาย ${lectureTotal} คาบ/สัปดาห์</span><span class="session-type-tag session-type-lab">รวมคาบปฏิบัติ ${labTotal} คาบ/สัปดาห์</span>`;
+            }
+            container.innerHTML = daysOrder.map(day => {
+                const slots = grouped[day] || [];
+                const slotsHtml = slots.length ? slots.map(({ course, part, sessionType }) => `
+                    <div class="schedule-slot">
+                        <div><strong>${course.name}</strong> <span style="color:#64748b;">(${course.code})</span></div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                            <span class="part-chip">${part.time}</span>
+                            <span class="part-chip">${part.room || course.room}</span>
+                            <button type="button" class="session-type-tag session-type-${sessionType.mode}" style="cursor:pointer;" onclick="openDetailModal('${course.id}')">${sessionType.text}</button>
+                        </div>
+                    </div>
+                `).join('') : `<div class="schedule-slot" style="color:#64748b;">ไม่มีตารางเรียน</div>`;
+                return `<div class="schedule-day-group"><div class="schedule-day-label">วัน${day}</div><div class="schedule-slots">${slotsHtml}</div></div>`;
+            }).join('');
+        }
+
+        function renderGpaSection() {
+            const semData = getCurrentSemesterData();
+            const listEl = document.getElementById('gpa-courses-list');
+            document.getElementById('prev-credits').value = semData.prevCredits || 0;
+            document.getElementById('prev-gpax').value = semData.prevGpax || 0;
+            let semCredits = 0, semPoints = 0;
+            listEl.innerHTML = SYLLABUS_COURSES.map(course => {
+                const isSU = course.gradingType === 'SU';
+                const currentVal = isSU ? (semData.suStatus[course.id] || 'S') : (semData.grades[course.id] || 'A');
+                if (!isSU) { semCredits += course.credits; semPoints += course.credits * (GRADE_POINTS[currentVal] ?? 0); }
+                const opts = isSU
+                    ? `<option value="S" ${currentVal === 'S' ? 'selected' : ''}>S (ผ่าน)</option><option value="U" ${currentVal === 'U' ? 'selected' : ''}>U (ไม่ผ่าน)</option>`
+                    : Object.keys(GRADE_POINTS).map(g => `<option value="${g}" ${currentVal === g ? 'selected' : ''}>${g} (${GRADE_POINTS[g].toFixed(1)})</option>`).join('');
+                return `<div class="gpa-row"><div><div style="font-size:0.84rem;font-weight:800;">${course.name}</div><div style="font-size:0.72rem;color:var(--text-muted);">รหัส ${course.code} • ${course.credits} หน่วยกิต • ${isSU ? 'เกณฑ์ S/U' : 'คำนวณ GPA'}</div></div><select class="select" onchange="updateCourseGrade('${course.id}', this.value)">${opts}</select></div>`;
+            }).join('');
+            const gpaSem = semCredits > 0 ? semPoints / semCredits : 0;
+            const prevCredits = Number(semData.prevCredits) || 0, prevGpax = Number(semData.prevGpax) || 0;
+            const gpax = (prevCredits + semCredits) > 0 ? ((prevCredits * prevGpax) + semPoints) / (prevCredits + semCredits) : 0;
+            const honors = evaluateHonors(semData, gpax);
+            document.getElementById('gpa-semester').textContent = gpaSem.toFixed(2);
+            document.getElementById('gpax-overall').textContent = gpax.toFixed(2);
+            document.getElementById('honors-badge').textContent = `สถานะ: ${honors.shortLabel}`;
+            document.getElementById('honors-level-pill').textContent = honors.shortLabel;
+            document.getElementById('honors-status-banner').textContent = honors.bannerText;
+            const hc = semData.honorsCriteria || {};
+            ['withinPlan', 'noLeavePenalty', 'noDiscipline', 'topCohort', 'transferQualified', 'exemptionNote'].forEach(k => {
+                const elId = 'honors-' + k.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+                const el = document.getElementById(elId);
+                if (el) el.checked = Boolean(hc[k]);
+            });
+        }
+
+        function updateCourseGrade(courseId, value) {
+            const semData = getCurrentSemesterData();
+            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            if (!course) return;
+            if (course.gradingType === 'SU') semData.suStatus[courseId] = value;
+            semData.grades[courseId] = value;
+            saveState(); renderGpaSection(); renderSummaryBanner();
+            showToast(`อัปเดตเกรด ${course.name} เป็น ${value}`);
+        }
+
+        function updatePrevCredits(val) { getCurrentSemesterData().prevCredits = Math.max(0, Number(val) || 0); saveState(); renderGpaSection(); renderSummaryBanner(); }
+        function updatePrevGpax(val) { getCurrentSemesterData().prevGpax = Math.min(4, Math.max(0, Number(val) || 0)); saveState(); renderGpaSection(); renderSummaryBanner(); }
+        function updateHonorsCriteria() {
+            const semData = getCurrentSemesterData();
+            semData.honorsCriteria = {
+                withinPlan: document.getElementById('honors-within-plan').checked,
+                noLeavePenalty: document.getElementById('honors-no-leave-penalty').checked,
+                noDiscipline: document.getElementById('honors-no-discipline').checked,
+                topCohort: document.getElementById('honors-top-cohort').checked,
+                transferQualified: document.getElementById('honors-transfer-qualified').checked,
+                exemptionNote: document.getElementById('honors-exemption-note').checked
+            };
+            saveState(); renderGpaSection(); renderSummaryBanner();
+        }
+
+        function populateQuickSelectors() {
+            const courseSelect = document.getElementById('quick-course');
+            const prevVal = courseSelect.value;
+            courseSelect.innerHTML = SYLLABUS_COURSES.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
+            if (prevVal && SYLLABUS_COURSES.some(c => c.id === prevVal)) courseSelect.value = prevVal;
+            syncQuickPartOptions();
+        }
+
+        function syncQuickPartOptions() {
+            const course = SYLLABUS_COURSES.find(c => c.id === document.getElementById('quick-course').value) || SYLLABUS_COURSES[0];
+            document.getElementById('quick-part').innerHTML = course.parts.map(p => `<option value="${p.key}">${p.label} (${p.day} ${p.time})</option>`).join('');
+        }
+
+        function quickCheck(status) {
+            const courseId = document.getElementById('quick-course').value;
+            const partKey = document.getElementById('quick-part').value;
+            const dateStr = document.getElementById('quick-date').value || getLocalDateString();
+            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            if (!course) return;
+            const semData = getCurrentSemesterData();
+            const logs = semData.logs[courseId] || [];
+            const dupIdx = logs.findIndex(item => item.date === dateStr && item.part === partKey);
+            pushUndoSnapshot(semData, `เช็กชื่อ ${course.name}`);
+            if (dupIdx >= 0) logs[dupIdx] = { ...logs[dupIdx], status, note: logs[dupIdx].note || 'อัปเดตสถานะในวันเดียวกัน' };
+            else logs.unshift({ id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, part: partKey, date: dateStr, status, hours: course.credits >= 3 ? 2 : 1, note: '' });
+            semData.logs[courseId] = logs;
+            saveState(); renderCourseCards(); renderSummaryBanner();
+            if (!document.getElementById('detail-modal').classList.contains('hidden') && activeModalCourseId === courseId) renderModalLogs();
+            showToast(`บันทึก "${STATUS_LABELS[status]}" ให้ ${course.name} แล้ว`);
+        }
+
+        function renderCourseCards() {
+            const container = document.getElementById('course-cards-container');
+            const selectedDate = document.getElementById('quick-date').value || getLocalDateString();
+            const semData = getCurrentSemesterData();
+            container.innerHTML = SYLLABUS_COURSES.map(course => {
+                const stats = computeCourseAttendance(course.id);
+                const quota = getAbsenceQuotaWarning(course, stats.absentCount);
+                const logs = semData.logs[course.id] || [];
+                const activeEntry = logs.find(l => l.date === selectedDate && l.part === course.parts[0].key) || logs.find(l => l.date === selectedDate) || null;
+                const activeStatus = activeEntry ? activeEntry.status : null;
+                const quickButtons = [{ key: 'absent', label: 'ขาด' }, { key: 'leave', label: 'ลา' }, { key: 'present', label: 'มา' }, { key: 'late', label: 'สาย' }]
+                    .map(btn => `<button type="button" class="btn btn-sm quick-status-btn ${activeStatus === btn.key ? `active-${btn.key}` : ''}" onclick="quickCheckCourse('${course.id}', '${btn.key}')">${btn.label}</button>`).join('');
+                return `
+                    <article class="card">
+                        <div class="course-header">
+                            <div>
+                                <div class="course-meta">รหัส ${course.code} • ${course.credits} หน่วยกิต • ${course.gradingType === 'SU' ? 'เกณฑ์ S/U' : 'เกณฑ์ GPA'} • ${course.room}</div>
+                                <h3 class="course-title">${course.name}</h3>
+                                <div class="course-schedule-note">${course.parts.map(p => `<span class="part-chip">${p.label}: ${p.day} ${p.time}</span>`).join('')}</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:1.15rem;font-weight:800;color:#059669;">${stats.rate.toFixed(1)}%</div>
+                                <div style="font-size:0.7rem;color:#64748b;">เช็กแล้ว ${stats.totalRecorded} / ${stats.syllabusSessions} คาบ</div>
+                            </div>
+                        </div>
+                        <div class="course-quick-bar">
+                            <div class="course-quick-meta">
+                                <span class="course-quick-badge ${activeStatus ? `is-${activeStatus}` : ''}">${activeEntry ? `สถานะ ${selectedDate}: ${STATUS_LABELS[activeEntry.status]}` : `วันที่ ${selectedDate}: ยังไม่เช็กชื่อ`}</span>
+                                <span style="color:#64748b;">กดซ้ำเพื่อยกเลิก</span>
+                            </div>
+                            <div class="course-quick-actions">${quickButtons}</div>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, stats.rate).toFixed(1)}%;"></div></div>
+                        ${quota ? `<div class="quota-alert">${quota}</div>` : ''}
+                        <div class="course-footer">
+                            <div class="stats-row">
+                                <span class="stat-pill stat-present">เข้าเรียน ${stats.presentCount}</span>
+                                <span class="stat-pill stat-late">สาย ${stats.lateCount}</span>
+                                <span class="stat-pill stat-absent">ขาด ${stats.absentCount}</span>
+                                <span class="stat-pill stat-leave">ลา ${stats.leaveCount}</span>
+                                <span class="stat-pill stat-hours">รวม ${stats.totalHours} ชม.</span>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                <button type="button" class="btn btn-sm" onclick="openDetailModal('${course.id}')">ย้อนหลัง / ประวัติ</button>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="openEditLogModal('${course.id}', null)">แก้ไขเพิ่มเติม</button>
+                            </div>
+                        </div>
+                    </article>`;
+            }).join('');
+        }
+
+        function quickCheckCourse(courseId, status) {
+            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            if (!course) return;
+            const dateStr = document.getElementById('quick-date').value || getLocalDateString();
+            const partKey = course.parts[0].key;
+            const semData = getCurrentSemesterData();
+            const logs = [...(semData.logs[courseId] || [])];
+            const idx = logs.findIndex(item => item.date === dateStr && item.part === partKey);
+            pushUndoSnapshot(semData, `เช็กด่วน ${course.name}`);
+            if (idx >= 0 && logs[idx].status === status) { logs.splice(idx, 1); showToast(`ยกเลิกสถานะของ ${course.name}`); }
+            else if (idx >= 0) { logs[idx] = { ...logs[idx], status }; showToast(`อัปเดต ${course.name} เป็น "${STATUS_LABELS[status]}"`); }
+            else { logs.unshift({ id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, part: partKey, date: dateStr, status, hours: course.credits >= 3 ? 2 : 1, note: '' }); showToast(`บันทึก "${STATUS_LABELS[status]}" ให้ ${course.name}`); }
+            semData.logs[courseId] = logs;
+            saveState(); renderCourseCards(); renderSummaryBanner();
+            if (!document.getElementById('detail-modal').classList.contains('hidden') && activeModalCourseId === courseId) renderModalLogs();
+        }
+
+        function openDetailModal(courseId) {
+            const course = SYLLABUS_COURSES.find(c => c.id === courseId) || SYLLABUS_COURSES[0];
+            activeModalCourseId = course.id; activeModalPart = 'all';
+            document.getElementById('modal-code').textContent = `รหัส ${course.code} • ${course.credits} หน่วยกิต • ${course.room}`;
+            document.getElementById('modal-title').textContent = course.name;
+            document.getElementById('modal-syllabus-box').innerHTML = `
+                <div><strong>อาจารย์/หน่วยงาน:</strong> ${course.instructor}</div>
+                <div><strong>การประเมินผล:</strong> ${course.assessment}</div>
+                <div><strong>เงื่อนไขการเข้าเรียน:</strong> ${course.absenceRule}</div>
+                <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-color);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                    <div><strong>จำนวนคาบตามคอร์สซิลลัส:</strong> <span class="part-chip">มา 1 ครั้ง = ${(100 / getCourseSyllabusSessions(course.id)).toFixed(2)}%</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <input id="modal-syllabus-sessions-input" type="number" min="1" max="120" step="1" class="input" style="width:86px;min-height:32px;padding:4px 8px;" value="${getCourseSyllabusSessions(course.id)}">
+                        <button type="button" class="btn btn-sm" onclick="setCourseSyllabusSessions('${course.id}', document.getElementById('modal-syllabus-sessions-input').value)">บันทึกคาบซิลลัส</button>
+                    </div>
+                </div>`;
+            document.getElementById('modal-inline-part').innerHTML = course.parts.map(p => `<option value="${p.key}">${p.label} (${p.day} ${p.time})</option>`).join('');
+            document.getElementById('modal-inline-date').value = document.getElementById('quick-date').value || getLocalDateString();
+            document.getElementById('modal-inline-hours').value = course.credits >= 3 ? 2 : 1;
+            document.getElementById('modal-inline-note').value = '';
+            renderModalPartTabs(course); renderModalLogs();
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function renderModalPartTabs(course) {
+            const items = [{ key: 'all', label: 'ทั้งหมด' }, ...course.parts.map(p => ({ key: p.key, label: p.label }))];
+            document.getElementById('modal-part-tabs').innerHTML = items.map(item => `<button type="button" class="btn btn-sm ${activeModalPart === item.key ? 'btn-primary' : ''}" onclick="selectModalPart('${item.key}')">${item.label}</button>`).join('');
+        }
+
+        function selectModalPart(partKey) { activeModalPart = partKey; const c = SYLLABUS_COURSES.find(x => x.id === activeModalCourseId); if (c) renderModalPartTabs(c); renderModalLogs(); }
+
+        function renderModalLogs() {
+            const logsEl = document.getElementById('modal-logs');
+            const course = SYLLABUS_COURSES.find(c => c.id === activeModalCourseId);
+            if (!course || !logsEl) return;
+            const filtered = (getCurrentSemesterData().logs[course.id] || []).filter(l => activeModalPart === 'all' || l.part === activeModalPart);
+            if (!filtered.length) { logsEl.innerHTML = `<div class="log-item" style="color:var(--text-muted);">ยังไม่มีประวัติการเช็กชื่อในวิชานี้</div>`; return; }
+            logsEl.innerHTML = filtered.map(entry => {
+                const partObj = course.parts.find(p => p.key === entry.part) || course.parts[0];
+                return `<div class="log-item"><div><strong>${entry.date}</strong> • <span class="part-chip">${partObj.label}</span> • <strong>${STATUS_LABELS[entry.status] || entry.status}</strong> (${entry.hours || 1} ชม.)${entry.note ? `<div style="font-size:0.72rem;color:var(--text-muted);">หมายเหตุ: ${entry.note}</div>` : ''}</div><div style="display:flex;flex-wrap:wrap;gap:4px;">${['present', 'late', 'absent', 'leave'].map(st => `<button type="button" class="btn btn-sm ${entry.status === st ? `btn-${st}` : ''}" onclick="quickUpdateLogStatus('${course.id}', '${entry.id}', '${st}')">${STATUS_LABELS[st]}</button>`).join('')}<button type="button" class="btn btn-sm" onclick="openEditLogModal('${course.id}', '${entry.id}')">แก้ไข</button><button type="button" class="btn btn-sm btn-danger-soft" onclick="deleteAttendanceLog('${course.id}', '${entry.id}')">ลบ</button></div></div>`;
+            }).join('');
+        }
+
+        function quickUpdateLogStatus(courseId, logId, newStatus) {
+            const semData = getCurrentSemesterData();
+            const logs = semData.logs[courseId] || [];
+            const idx = logs.findIndex(l => l.id === logId);
+            if (idx < 0) return;
+            pushUndoSnapshot(semData, 'เปลี่ยนสถานะในประวัติ');
+            logs[idx] = { ...logs[idx], status: newStatus };
+            saveState(); renderCourseCards(); renderSummaryBanner(); renderModalLogs();
+            showToast(`เปลี่ยนสถานะเป็น "${STATUS_LABELS[newStatus]}" แล้ว`);
+        }
+
+        function saveInlineModalLog() {
+            const course = SYLLABUS_COURSES.find(c => c.id === activeModalCourseId);
+            if (!course) return;
+            const partKey = document.getElementById('modal-inline-part').value || course.parts[0].key;
+            const dateStr = document.getElementById('modal-inline-date').value || getLocalDateString();
+            const status = document.getElementById('modal-inline-status').value || 'present';
+            const hours = Math.max(0.5, Number(document.getElementById('modal-inline-hours').value) || 1);
+            const note = document.getElementById('modal-inline-note').value.trim();
+            const semData = getCurrentSemesterData();
+            const logs = [...(semData.logs[course.id] || [])];
+            pushUndoSnapshot(semData, `บันทึกย้อนหลัง ${course.name}`);
+            const idx = logs.findIndex(l => l.date === dateStr && l.part === partKey);
+            const entry = { id: idx >= 0 ? logs[idx].id : `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, part: partKey, date: dateStr, status, hours, note };
+            if (idx >= 0) logs[idx] = entry; else logs.unshift(entry);
+            semData.logs[course.id] = logs;
+            saveState(); renderCourseCards(); renderSummaryBanner(); renderModalLogs();
+            showToast(`บันทึก "${STATUS_LABELS[status]}" วันที่ ${dateStr} เรียบร้อย`);
+        }
+
+        function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); }
+        function closeModalOnBackdrop(e) { if (e.target.id === 'detail-modal') closeDetailModal(); }
+
+        function openEditLogModal(courseId, logId) {
+            const targetCourse = SYLLABUS_COURSES.find(c => c.id === courseId) || SYLLABUS_COURSES[0];
+            const courseSelect = document.getElementById('edit-log-course');
+            courseSelect.innerHTML = SYLLABUS_COURSES.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
+            courseSelect.value = targetCourse.id;
+            syncEditLogParts();
+            const existing = logId ? (getCurrentSemesterData().logs[targetCourse.id] || []).find(l => l.id === logId) : null;
+            document.getElementById('edit-log-title').textContent = existing ? 'แก้ไขรายการเช็กชื่อ' : 'เพิ่มรายการเช็กชื่อย้อนหลัง';
+            document.getElementById('edit-log-id').value = existing ? existing.id : '';
+            document.getElementById('edit-log-part').value = existing ? existing.part : targetCourse.parts[0].key;
+            document.getElementById('edit-log-date').value = existing ? existing.date : (document.getElementById('quick-date').value || getLocalDateString());
+            document.getElementById('edit-log-status').value = existing ? existing.status : 'present';
+            document.getElementById('edit-log-hours').value = existing ? (existing.hours || 1) : (targetCourse.credits >= 3 ? 2 : 1);
+            document.getElementById('edit-log-note').value = existing ? (existing.note || '') : '';
+            document.getElementById('edit-log-conflict-box').classList.add('hidden');
+            document.getElementById('edit-log-modal').classList.remove('hidden');
+        }
+
+        function syncEditLogParts() {
+            const course = SYLLABUS_COURSES.find(c => c.id === document.getElementById('edit-log-course').value) || SYLLABUS_COURSES[0];
+            document.getElementById('edit-log-part').innerHTML = course.parts.map(p => `<option value="${p.key}">${p.label}</option>`).join('');
+        }
+
+        function closeEditLogModal() { document.getElementById('edit-log-modal').classList.add('hidden'); }
+        function closeEditLogBackdrop(e) { if (e.target.id === 'edit-log-modal') closeEditLogModal(); }
+
+        function saveEditedLog(forceOverwrite, forceExtra) {
+            const courseId = document.getElementById('edit-log-course').value;
+            const logId = document.getElementById('edit-log-id').value;
+            const part = document.getElementById('edit-log-part').value;
+            const date = document.getElementById('edit-log-date').value || getLocalDateString();
+            const status = document.getElementById('edit-log-status').value;
+            const hours = Math.max(0.5, Number(document.getElementById('edit-log-hours').value) || 1);
+            const note = document.getElementById('edit-log-note').value.trim();
+            const semData = getCurrentSemesterData();
+            const logs = [...(semData.logs[courseId] || [])];
+            const conflictIdx = logs.findIndex(l => l.date === date && l.part === part && l.id !== logId);
+            if (conflictIdx >= 0 && !forceOverwrite && !forceExtra) { document.getElementById('edit-log-conflict-box').classList.remove('hidden'); return; }
+            pushUndoSnapshot(semData, 'แก้ไขรายการเช็กชื่อ');
+            if (logId) { const idx = logs.findIndex(l => l.id === logId); if (idx >= 0) logs[idx] = { ...logs[idx], part, date, status, hours, note }; }
+            else if (conflictIdx >= 0 && forceOverwrite) logs[conflictIdx] = { ...logs[conflictIdx], part, date, status, hours, note };
+            else logs.unshift({ id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, part, date, status, hours, note });
+            semData.logs[courseId] = logs;
+            saveState(); closeEditLogModal(); renderCourseCards(); renderSummaryBanner();
+            if (!document.getElementById('detail-modal').classList.contains('hidden')) { activeModalCourseId = courseId; renderModalLogs(); }
+            showToast('บันทึกการแก้ไขเรียบร้อย');
+        }
+
+        function deleteAttendanceLog(courseId, logId) {
+            const semData = getCurrentSemesterData();
+            pushUndoSnapshot(semData, 'ลบรายการเช็กชื่อ');
+            semData.logs[courseId] = (semData.logs[courseId] || []).filter(l => l.id !== logId);
+            saveState(); renderCourseCards(); renderSummaryBanner(); renderModalLogs();
+            showToast('ลบรายการเช็กชื่อแล้ว');
+        }
+
+        function undoLastAttendance() {
+            const semData = getCurrentSemesterData();
+            if (!Array.isArray(semData.undoStack) || !semData.undoStack.length) { showToast('ไม่มีรายการให้ยกเลิก'); return; }
+            const snap = semData.undoStack.pop();
+            semData.logs = snap.logs;
+            saveState(); renderCourseCards(); renderSummaryBanner();
+            if (!document.getElementById('detail-modal').classList.contains('hidden')) renderModalLogs();
+            showToast(`ยกเลิก: ${snap.label}`);
+        }
+
+        function requestClearCourseLogs(courseId) {
+            const course = SYLLABUS_COURSES.find(c => c.id === courseId);
+            if (!course) return;
+            pendingClearCourseId = courseId;
+            document.getElementById('confirm-clear-text').textContent = `ต้องการลบประวัติการเช็กชื่อทั้งหมดของ "${course.name}" ในภาค ${state.semester} ใช่หรือไม่`;
+            document.getElementById('confirm-clear-btn').onclick = () => {
+                const semData = getCurrentSemesterData();
+                pushUndoSnapshot(semData, `ล้างประวัติ ${course.name}`);
+                semData.logs[courseId] = [];
+                saveState(); closeConfirmClearModal(); renderCourseCards(); renderSummaryBanner(); renderModalLogs();
+                showToast(`ล้างประวัติ ${course.name} แล้ว`);
+            };
+            document.getElementById('confirm-clear-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmClearModal() { pendingClearCourseId = null; document.getElementById('confirm-clear-modal').classList.add('hidden'); }
+
+        function exportCSV() {
+            const semData = getCurrentSemesterData();
+            const rows = [['ภาคการศึกษา', 'รหัสวิชา', 'ชื่อวิชา', 'ภาคเรียนย่อย', 'วันที่', 'ชั่วโมง', 'สถานะ', 'หมายเหตุ']];
+            SYLLABUS_COURSES.forEach(course => {
+                (semData.logs[course.id] || []).forEach(entry => {
+                    const partObj = course.parts.find(p => p.key === entry.part) || course.parts[0];
+                    rows.push([state.semester, course.code, course.name, partObj.label, entry.date, entry.hours || 1, STATUS_LABELS[entry.status] || entry.status, entry.note || '']);
+                });
+            });
+            const blob = new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `thanyarak-attendance-${state.semester.replace('/', '-')}.csv`; a.click(); URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ CSV เรียบร้อย');
+        }
+
+        function validateSnapshotSchema(candidate) {
+            if (!candidate || typeof candidate !== 'object') return { valid: false, message: 'โครงสร้าง JSON ไม่ถูกต้อง' };
+            const target = candidate.snapshot && typeof candidate.snapshot === 'object' ? candidate.snapshot : candidate;
+            if (!target.semesters || typeof target.semesters !== 'object') return { valid: false, message: 'ไม่พบฟิลด์ semesters' };
+            let logCount = 0;
+            Object.values(target.semesters).forEach(sem => { if (sem && sem.logs) Object.values(sem.logs).forEach(arr => { if (Array.isArray(arr)) logCount += arr.length; }); });
+            return { valid: true, target, logCount, message: `โครงสร้างถูกต้อง • พบประวัติ ${logCount} รายการ • Checksum ${computeChecksum(target)}` };
+        }
+
+        function parseCsvToLogs(csvText) {
+            const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) return null;
+            const rev = { 'เข้าเรียน': 'present', 'สาย': 'late', 'ขาด': 'absent', 'ลา': 'leave', present: 'present', late: 'late', absent: 'absent', leave: 'leave' };
+            const imported = {};
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"')) || [];
+                if (cols.length < 7) continue;
+                const [sem, code, name, partLabel, date, hours, statusText, note = ''] = cols;
+                const semKey = ['2/2569', '1/2569', '3/2569'].includes(sem) ? sem : state.semester;
+                const course = SYLLABUS_COURSES.find(c => c.code === code || c.name === name);
+                if (!course) continue;
+                const partObj = course.parts.find(p => p.label === partLabel || p.key === partLabel) || course.parts[0];
+                if (!imported[semKey]) imported[semKey] = createDefaultSemesterData();
+                imported[semKey].logs[course.id].push({ id: `csv-${semKey}-${course.id}-${date}-${i}`, part: partObj.key, date: date || getLocalDateString(), status: rev[statusText] || 'present', hours: Math.max(0.5, Number(hours) || 1), note });
+            }
+            return { semesters: imported };
+        }
+
+        function mergeSnapshotsSafe(incomingTarget) {
+            ['2/2569', '1/2569', '3/2569'].forEach(sem => {
+                const cur = state.semesters[sem] || createDefaultSemesterData();
+                const inc = incomingTarget.semesters && incomingTarget.semesters[sem];
+                if (!inc) return;
+                SYLLABUS_COURSES.forEach(course => {
+                    const existing = [...(cur.logs[course.id] || [])];
+                    const seen = new Set(existing.map(l => `${l.date}|${l.part}|${l.status}|${l.hours || 1}`));
+                    (inc.logs && inc.logs[course.id] || []).forEach(entry => {
+                        if (!entry || !entry.date) return;
+                        const key = `${entry.date}|${entry.part || course.parts[0].key}|${entry.status || 'present'}|${entry.hours || 1}`;
+                        if (!seen.has(key)) { seen.add(key); existing.push({ id: entry.id || `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, part: entry.part || course.parts[0].key, date: entry.date, status: entry.status || 'present', hours: Math.max(0.5, Number(entry.hours) || 1), note: entry.note || '' }); }
+                    });
+                    cur.logs[course.id] = existing;
+                });
+                if (inc.grades) cur.grades = { ...cur.grades, ...inc.grades };
+                if (inc.suStatus) cur.suStatus = { ...cur.suStatus, ...inc.suStatus };
+                if (inc.syllabusSessions) cur.syllabusSessions = { ...cur.syllabusSessions, ...inc.syllabusSessions };
+                state.semesters[sem] = cur;
+            });
+        }
+
+        function openSyncAiModal(tab) { document.getElementById('sync-ai-modal').classList.remove('hidden'); switchSyncTab(tab || 'snapshot'); loadWebhookConfigToForm(); loadSupabaseConfigToForm(); renderSnapshotPanel(); renderAiSnippet(); }
+        function closeSyncAiModal() { document.getElementById('sync-ai-modal').classList.add('hidden'); }
+        function closeSyncAiBackdrop(e) { if (e.target.id === 'sync-ai-modal') closeSyncAiModal(); }
+        function switchSyncTab(tab) { ['snapshot', 'import', 'webhook', 'supabase', 'ai'].forEach(t => { document.getElementById(`sync-panel-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`sync-tab-${t}`).className = t === tab ? 'btn btn-sm btn-primary' : 'btn btn-sm'; }); }
+
+        function renderSnapshotPanel() {
+            const semData = getCurrentSemesterData();
+            const totalLogs = SYLLABUS_COURSES.reduce((sum, c) => sum + (semData.logs[c.id] || []).length, 0);
+            const backup = loadAutoBackup();
+            document.getElementById('snap-total-logs').textContent = `${totalLogs} รายการ`;
+            document.getElementById('snap-checksum').textContent = computeChecksum(state);
+            document.getElementById('snap-schema-status').textContent = validateSnapshotSchema(state).valid ? 'สมบูรณ์' : 'ผิดปกติ';
+            document.getElementById('snap-backup-time').textContent = backup ? new Date(backup.createdAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : 'ยังไม่มี';
+            document.getElementById('snapshot-json-preview').value = JSON.stringify({ app: 'เช็คเวลาเรียนของ thanyarak', semester: state.semester, checksum: computeChecksum(state), fxEnabled: state.fxEnabled, semesters: state.semesters }, null, 2);
+        }
+
+        function exportJsonBackup() {
+            const blob = new Blob([JSON.stringify({ app: 'เช็คเวลาเรียนของ thanyarak', exportedAt: new Date().toISOString(), checksum: computeChecksum(state), snapshot: state }, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `thanyarak-backup-${state.semester.replace('/', '-')}.json`; a.click(); URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ JSON Backup เรียบร้อย');
+        }
+
+        async function copyTextSafe(text, okMsg) {
+            try { await navigator.clipboard.writeText(text); showToast(okMsg); }
+            catch (e) {
+                const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('คัดลอกไม่สำเร็จ'); }
+                document.body.removeChild(ta);
+            }
+        }
+
+        function copySnapshotJson() { copyTextSafe(document.getElementById('snapshot-json-preview').value, 'คัดลอก JSON สแนปช็อตแล้ว'); }
+
+        function handleImportFileChange(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => { document.getElementById('import-payload-text').value = String(reader.result || ''); validateImportPayload(); };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function parseImportText(rawText) {
+            const trimmed = (rawText || '').trim();
+            if (!trimmed) return { valid: false, message: 'กรุณาวางหรือเลือกไฟล์ JSON / CSV' };
+            if (trimmed.startsWith('{')) { try { return validateSnapshotSchema(JSON.parse(trimmed)); } catch (e) { return { valid: false, message: 'JSON ไม่ถูกต้อง' }; } }
+            const csvTarget = parseCsvToLogs(trimmed);
+            return csvTarget ? validateSnapshotSchema(csvTarget) : { valid: false, message: 'ไม่พบข้อมูล CSV ที่ตรงกับรายวิชา' };
+        }
+
+        function validateImportPayload() { const res = parseImportText(document.getElementById('import-payload-text').value); document.getElementById('import-validation-msg').textContent = res.message; return res; }
+
+        function applyImportPayload() {
+            const res = validateImportPayload();
+            if (!res.valid || !res.target) { showToast('ข้อมูลยังไม่ผ่านการตรวจสอบ Schema'); return; }
+            createAutoBackup('สำรองก่อนนำเข้า');
+            if (document.getElementById('import-merge-mode').value === 'replace-after-backup') {
+                const def = { '2/2569': createDefaultSemesterData(), '1/2569': createDefaultSemesterData(), '3/2569': createDefaultSemesterData() };
+                ['2/2569', '1/2569', '3/2569'].forEach(sem => { if (res.target.semesters[sem]) def[sem] = { ...createDefaultSemesterData(), ...res.target.semesters[sem] }; });
+                state.semesters = def;
+            } else mergeSnapshotsSafe(res.target);
+            saveState(); renderAll(); renderSnapshotPanel();
+            showToast('นำเข้า/ผสานข้อมูลเรียบร้อย');
+        }
+
+        function loadWebhookConfigToForm() {
+            try { const cfg = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{}'); document.getElementById('webhook-url').value = cfg.url || ''; document.getElementById('webhook-save-token').checked = Boolean(cfg.saveToken); document.getElementById('webhook-token').value = cfg.saveToken ? (cfg.token || '') : sessionWebhookToken; } catch (e) {}
+        }
+
+        function saveWebhookConfig() {
+            const url = document.getElementById('webhook-url').value.trim(), token = document.getElementById('webhook-token').value.trim(), saveToken = document.getElementById('webhook-save-token').checked;
+            sessionWebhookToken = token;
+            try { localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ url, saveToken, token: saveToken ? token : '' })); } catch (e) {}
+            showToast('บันทึกการตั้งค่า Webhook เรียบร้อย');
+        }
+
+        function getWebhookHeaders() { const t = document.getElementById('webhook-token').value.trim() || sessionWebhookToken; const h = { 'Content-Type': 'application/json' }; if (t) h.Authorization = `Bearer ${t}`; return h; }
+
+        async function testWebhookConnection() {
+            const url = document.getElementById('webhook-url').value.trim(), box = document.getElementById('webhook-status-log');
+            if (!url) { box.textContent = 'กรุณาระบุ Endpoint URL'; return; }
+            try { const r = await fetch(url, { method: 'GET', headers: getWebhookHeaders() }); box.textContent = `เชื่อมต่อสำเร็จ (HTTP ${r.status})`; } catch (e) { box.textContent = `ทดสอบไม่สำเร็จ: ${e.message}`; }
+        }
+
+        function getSupabaseConfig() {
+            return {
+                url: (document.getElementById('supabase-url')?.value || localStorage.getItem(SUPABASE_URL_KEY) || '').trim().replace(/\/+$/, ''),
+                key: (document.getElementById('supabase-key')?.value || localStorage.getItem(SUPABASE_KEY_STORAGE) || DEFAULT_SUPABASE_PUBLISHABLE_KEY).trim(),
+                table: (document.getElementById('supabase-table')?.value || localStorage.getItem(SUPABASE_TABLE_KEY) || 'attendance_snapshots').trim() || 'attendance_snapshots',
+                recordKey: (document.getElementById('supabase-record-key')?.value || localStorage.getItem(SUPABASE_RECORD_KEY) || 'tanyarak-2-2569').trim() || 'tanyarak-2-2569'
+            };
+        }
+
+        function loadSupabaseConfigToForm() {
+            document.getElementById('supabase-url').value = localStorage.getItem(SUPABASE_URL_KEY) || '';
+            document.getElementById('supabase-key').value = localStorage.getItem(SUPABASE_KEY_STORAGE) || DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+            document.getElementById('supabase-table').value = localStorage.getItem(SUPABASE_TABLE_KEY) || 'attendance_snapshots';
+            document.getElementById('supabase-record-key').value = localStorage.getItem(SUPABASE_RECORD_KEY) || 'tanyarak-2-2569';
+        }
+
+        function saveSupabaseConfig() {
+            const cfg = getSupabaseConfig();
+            localStorage.setItem(SUPABASE_URL_KEY, cfg.url);
+            localStorage.setItem(SUPABASE_KEY_STORAGE, cfg.key || DEFAULT_SUPABASE_PUBLISHABLE_KEY);
+            localStorage.setItem(SUPABASE_TABLE_KEY, cfg.table);
+            localStorage.setItem(SUPABASE_RECORD_KEY, cfg.recordKey);
+            showToast('บันทึกการตั้งค่า Supabase เรียบร้อย');
+        }
+
+        function buildSupabaseHeaders(key) { return { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}`, Prefer: 'resolution=merge-duplicates,return=representation' }; }
+
+        async function testSupabaseConnection() {
+            saveSupabaseConfig(); const cfg = getSupabaseConfig(), box = document.getElementById('supabase-status-log');
+            if (!cfg.url) { box.textContent = 'กรุณาระบุ Project URL'; return; }
+            try {
+                const r = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=record_key&limit=1`, { headers: buildSupabaseHeaders(cfg.key) });
+                box.textContent = r.ok ? `เชื่อมต่อ Supabase สำเร็จ (HTTP ${r.status})` : `เชื่อมต่อไม่สำเร็จ (HTTP ${r.status})`;
+            } catch (e) { box.textContent = `ข้อผิดพลาด: ${e.message}`; }
+        }
+
+        async function pushSupabaseSnapshot() {
+            saveSupabaseConfig(); const cfg = getSupabaseConfig(), box = document.getElementById('supabase-status-log');
+            if (!cfg.url) { box.textContent = 'กรุณาระบุ Project URL'; return; }
+            createAutoBackup('สำรองก่อน Push Supabase');
+            try {
+                const checksum = computeChecksum(state);
+                const r = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?on_conflict=record_key`, {
+                    method: 'POST', headers: buildSupabaseHeaders(cfg.key),
+                    body: JSON.stringify({ record_key: cfg.recordKey, semester: state.semester, checksum, updated_at: new Date().toISOString(), snapshot: state })
+                });
+                box.textContent = r.ok ? `ส่งสแนปช็อตขึ้น Supabase สำเร็จ • Checksum ${checksum}` : `ส่งไม่สำเร็จ (HTTP ${r.status})`;
+            } catch (e) { box.textContent = `ข้อผิดพลาด: ${e.message}`; }
+        }
+
+        async function pullAndMergeSupabase() {
+            saveSupabaseConfig(); const cfg = getSupabaseConfig(), box = document.getElementById('supabase-status-log');
+            if (!cfg.url) { box.textContent = 'กรุณาระบุ Project URL'; return; }
+            try {
+                const r = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?record_key=eq.${encodeURIComponent(cfg.recordKey)}&select=*&limit=1`, { headers: buildSupabaseHeaders(cfg.key) });
+                const rows = await r.json();
+                if (!Array.isArray(rows) || !rows.length) { box.textContent = 'ไม่พบข้อมูล'; return; }
+                const candidate = typeof rows[0].snapshot === 'string' ? JSON.parse(rows[0].snapshot) : (rows[0].snapshot || rows[0]);
+                const v = validateSnapshotSchema(candidate);
+                if (!v.valid) { box.textContent = v.message; return; }
+                createAutoBackup('สำรองก่อน Pull Supabase'); mergeSnapshotsSafe(v.target); saveState(); renderAll(); renderSnapshotPanel();
+                box.textContent = `ผสานข้อมูลสำเร็จ (${v.logCount} รายการ)`;
+            } catch (e) { box.textContent = `ข้อผิดพลาด: ${e.message}`; }
+        }
+
+        async function pushSnapshotToWebhook() {
+            const url = document.getElementById('webhook-url').value.trim(), box = document.getElementById('webhook-status-log');
+            if (!url) return;
+            createAutoBackup('สำรองก่อน Push Webhook');
+            try { const r = await fetch(url, { method: 'POST', headers: getWebhookHeaders(), body: JSON.stringify({ action: 'push_snapshot', semester: state.semester, checksum: computeChecksum(state), snapshot: state }) }); box.textContent = `ส่งสำเร็จ (HTTP ${r.status})`; } catch (e) { box.textContent = `ไม่สำเร็จ: ${e.message}`; }
+        }
+
+        async function pullAndMergeWebhook() {
+            const url = document.getElementById('webhook-url').value.trim(), box = document.getElementById('webhook-status-log');
+            if (!url) return;
+            try {
+                const data = await (await fetch(url, { headers: getWebhookHeaders() })).json();
+                const v = validateSnapshotSchema(data);
+                if (!v.valid) { box.textContent = v.message; return; }
+                createAutoBackup('สำรองก่อน Pull Webhook'); mergeSnapshotsSafe(v.target); saveState(); renderAll(); renderSnapshotPanel();
+                box.textContent = `ผสานข้อมูลสำเร็จ (${v.logCount} รายการ)`;
+            } catch (e) { box.textContent = `ไม่สำเร็จ: ${e.message}`; }
+        }
+
+        function buildOfflineAdvisorSummary() {
+            const semData = getCurrentSemesterData();
+            const risks = SYLLABUS_COURSES.map(c => { const s = computeCourseAttendance(c.id); const q = getAbsenceQuotaWarning(c, s.absentCount); return (q || (s.totalRecorded > 0 && s.rate < 80)) ? `- ${c.name}: ${s.rate.toFixed(1)}%, ขาด ${s.absentCount} ครั้ง` : null; }).filter(Boolean);
+            const target = SYLLABUS_COURSES.find(c => computeCourseAttendance(c.id).absentCount >= 2) || SYLLABUS_COURSES[2];
+            latestAiRecommendation = { courseId: target.id, note: `AI Advisor (${new Date().toLocaleDateString('th-TH')}): เฝ้าระวังโควตาการเข้าเรียน` };
+            return [`ผลวิเคราะห์ออฟไลน์ (ภาค ${state.semester}):`, risks.length ? risks.join('\n') : 'ยังไม่พบรายวิชาที่เข้าขั้นเสี่ยง', `ข้อเสนอแนะ: สำรอง JSON ก่อนซิงก์ทุกครั้ง`].join('\n');
+        }
+
+        function renderAiSnippet() {
+            document.getElementById('ai-code-snippet').textContent = `function doPost(e) {\n  const payload = JSON.parse(e.postData.contents || '{}');\n  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Snapshots') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('Snapshots');\n  sheet.appendRow([new Date(), payload.semester || '', payload.checksum || '', JSON.stringify(payload.snapshot || {})]);\n  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);\n}`;
+        }
+
+        async function runAiAdvisor() {
+            const apiKey = document.getElementById('gemini-api-key').value.trim();
+            const prompt = document.getElementById('ai-prompt-input').value.trim();
+            const out = document.getElementById('ai-advice-output');
+            const base = buildOfflineAdvisorSummary();
+            if (!apiKey) { out.textContent = base; return; }
+            out.textContent = 'กำลังวิเคราะห์...';
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: `${base}\nคำถาม: ${prompt || 'สรุปแผนการเรียน'}` }] }] })
+                });
+                const d = await r.json();
+                out.textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text ? `${d.candidates[0].content.parts[0].text}\n\n---\n${base}` : base;
+            } catch (e) { out.textContent = `${base}\n(เรียก API ไม่สำเร็จ: ${e.message})`; }
+        }
+
+        function copyAiSnippet() { copyTextSafe(document.getElementById('ai-code-snippet').textContent || '', 'คัดลอกโค้ด GAS แล้ว'); }
+
+        function requestApplyAiNotePatch() {
+            if (!latestAiRecommendation) buildOfflineAdvisorSummary();
+            const course = SYLLABUS_COURSES.find(c => c.id === latestAiRecommendation.courseId) || SYLLABUS_COURSES[0];
+            const semData = getCurrentSemesterData();
+            createAutoBackup('สำรองก่อนบันทึกหมายเหตุ AI'); pushUndoSnapshot(semData, `หมายเหตุ AI ${course.name}`);
+            const logs = semData.logs[course.id] || [];
+            if (logs.length) logs[0].note = logs[0].note ? `${logs[0].note} | ${latestAiRecommendation.note}` : latestAiRecommendation.note;
+            else logs.unshift({ id: `ai-${Date.now()}`, part: course.parts[0].key, date: document.getElementById('quick-date').value || getLocalDateString(), status: 'leave', hours: 1, note: latestAiRecommendation.note });
+            semData.logs[course.id] = logs; saveState(); renderAll(); showToast(`บันทึกหมายเหตุลง "${course.name}" แล้ว`);
+        }
+
+        function initEffectsCanvas() {
+            const canvas = document.getElementById('fx-canvas');
+            const ctx = canvas?.getContext('2d');
+            if (!ctx) return;
+            let w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), pts = [];
+            const resize = () => { w = window.innerWidth; h = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr); };
+            const seed = () => {
+                pts = Array.from({ length: 36 }, (_, i) => ({ x: Math.random() * w, y: Math.random() * h, r: 1.5 + Math.random() * 2.5, vy: 0.6 + Math.random() * 1.1, vx: -0.3 + Math.random() * 0.6, alpha: 0.35 + Math.random() * 0.4, tone: i % 2 === 0 }));
+            };
+            reseedFxParticlesFn = seed; resize(); seed();
+            window.addEventListener('resize', () => { resize(); seed(); });
+            const frame = (time) => {
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+                if (state.fxEnabled[state.themeMode]) {
+                    pts.forEach(p => {
+                        p.y += p.vy; p.x += p.vx + Math.sin(time * 0.0015 + p.y * 0.01) * 0.3;
+                        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = state.themeMode === 'songkran' ? '#0284c7' : state.themeMode === 'halloween' ? '#7e22ce' : state.themeMode === 'loykrathong' ? '#f59e0b' : '#ffffff';
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                    });
+                    ctx.globalAlpha = 1;
+                }
+                requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
+        }
+
+        function renderAll() {
+            document.getElementById('semester-select').value = state.semester;
+            populateQuickSelectors(); renderCourseCards(); renderVerticalSchedule(); renderGpaSection(); renderSummaryBanner(); applyThemeAndEffects();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const quickDate = document.getElementById('quick-date');
+            quickDate.value = getLocalDateString();
+            quickDate.addEventListener('change', renderCourseCards);
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') { closeDetailModal(); closeEditLogModal(); closeConfirmClearModal(); closeSyncAiModal(); }
+            });
+            switchPage(state.page); renderAll(); initEffectsCanvas();
+        });
+    </script>
+</body>
+</html>
